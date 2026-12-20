@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hop Quiz</title>
-<meta name="claude:search" content="Hop Quiz is a party trivia game with animated bunny characters, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks a bunny, votes on categories, plays tricks on rivals, answers picture rounds and plays ordering and matching mini-games. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
+<meta name="claude:search" content="Hop Quiz is a party trivia game with animated bunny characters, in English and Polish, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks one of twelve bunnies, votes on categories, plays tricks on rivals, answers picture rounds and plays five mini-games: ordering, matching, true or false, closest guess and a tapping race. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
 <meta name="description" content="Hop Quiz: a bunny quiz night for the big screen. The TV runs the show and every phone is a buzzer.">
 <link rel="icon" href="img/trophy.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,9 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
 body{background:var(--soil);color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 p{margin:0}
@@ -42,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <style>
 .chooser{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 16px 0;text-align:center;
   background:linear-gradient(180deg,rgba(26,13,34,.78),rgba(26,13,34,.55) 50%,rgba(26,13,34,.9)),url(img/stage.webp) center/cover}
-.ch-logo{width:min(340px,70vw);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.ch-logo{width:min(340px,70vw,44vh);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 .ch-tag{max-width:34em;font-size:1.1rem}
 .ch-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%;max-width:640px}
 .ch-btns button{flex:1 1 260px;display:flex;flex-direction:column;gap:4px;align-items:center;padding:18px 16px;border-radius:22px;background:var(--plum);border:3px solid var(--plum-2);box-shadow:0 8px 0 #1f0d2b}
@@ -51,20 +54,27 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ch-btns button.suggest{border-color:var(--carrot)}
 .ch-btns button:active{transform:translateY(4px);box-shadow:0 4px 0 #1f0d2b}
 .ch-cast{margin-top:auto;display:flex;justify-content:center;align-items:flex-end;width:100%;overflow:hidden;padding-top:8px}
-.ch-cast img{height:clamp(84px,17vw,210px);width:auto;margin:0 -1.2vw;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-.ch-cast img.host{height:clamp(104px,21vw,260px);z-index:1}
+.ch-cast img{height:clamp(56px,11.5vw,min(180px,24vh));width:auto;margin:0 -1.1vw;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));animation:bob 2.4s ease-in-out infinite alternate}
+.ch-cast img:nth-child(odd){animation-delay:-1.2s}
+@keyframes bob{to{transform:translateY(-6px)}}
+@media (max-height:780px){.chooser{gap:12px;padding-top:14px}.ch-logo{width:min(300px,60vw,34vh)}.ch-btns button{padding:12px 14px}}
+.ch-lang{display:flex;gap:4px;background:rgba(23,10,30,.75);border-radius:999px;padding:4px}
+.ch-lang button{padding:8px 18px;border-radius:999px;font-weight:700}
+.ch-lang button.on{background:var(--carrot);color:var(--ink)}
+.ch-cast img.host{height:clamp(72px,14.5vw,min(225px,30vh));z-index:1}
 </style>
 <main id="chooser" class="chooser">
   <img class="ch-logo" src="img/logo.webp" alt="Hop Quiz" width="900" height="733">
-  <p class="ch-tag">A quiz night for the big screen. The TV runs the show and every phone is a buzzer. Which one is this?</p>
+  <div class="ch-lang" role="group" aria-label="Language / Język"><button type="button" data-lang="en">English</button><button type="button" data-lang="pl">Polski</button></div>
+  <p class="ch-tag" data-t="ch_tag">A quiz night for the big screen. The TV runs the show and every phone is a buzzer. Which one is this?</p>
   <div class="ch-btns">
-    <button type="button" data-mode="tv" id="pickTv"><b>This is the TV</b><span>Show the stage, questions and scores here</span></button>
-    <button type="button" data-mode="phone" id="pickPhone"><b>I'm playing</b><span>Use this phone to pick a bunny and answer</span></button>
+    <button type="button" data-mode="tv" id="pickTv"><b data-t="ch_tv">This is the TV</b><span data-t="ch_tvSub">Show the stage, questions and scores here</span></button>
+    <button type="button" data-mode="phone" id="pickPhone"><b data-t="ch_ph">I'm playing</b><span data-t="ch_phSub">Use this phone to pick a bunny and answer</span></button>
   </div>
   <div class="ch-cast" aria-hidden="true">
-    <img src="img/b0.webp" alt=""><img src="img/b1.webp" alt=""><img src="img/b2.webp" alt=""><img src="img/b3.webp" alt="">
+    <img src="img/b0.webp" alt=""><img src="img/b8.webp" alt=""><img src="img/b2.webp" alt=""><img src="img/b1.webp" alt=""><img src="img/b9.webp" alt=""><img src="img/b3.webp" alt="">
     <img class="host" src="img/host.webp" alt="">
-    <img src="img/b4.webp" alt=""><img src="img/b5.webp" alt=""><img src="img/b6.webp" alt=""><img src="img/b7.webp" alt="">
+    <img src="img/b10.webp" alt=""><img src="img/b4.webp" alt=""><img src="img/b11.webp" alt=""><img src="img/b5.webp" alt=""><img src="img/b6.webp" alt=""><img src="img/b7.webp" alt="">
   </div>
 </main>
 
@@ -93,7 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bubble{background:var(--cream);color:var(--ink);border-radius:1.1em;padding:.7em .9em;font-size:1.05em;font-weight:700;position:relative;margin-bottom:.9em;text-wrap:balance}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-.6em;margin-left:-.6em;border:.65em solid transparent;border-top-color:var(--cream);border-bottom:0}
 .bubble:empty{display:none}
-.tv-main{min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.tv-main{min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:.3em .9em;margin:-.3em -.9em}
 .big{font-size:3.4em;color:var(--cream);text-shadow:0 .08em 0 var(--ink)}
 .huge{font-size:6em;color:var(--carrot);text-shadow:0 .07em 0 var(--ink);animation:slam .6s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes slam{from{transform:scale(2.2) rotate(-6deg);opacity:0}}
@@ -109,10 +119,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .roomcode{font-size:.95em;font-weight:700;align-self:start}
 .roomcode b{display:block;font-family:var(--display);font-weight:400;font-size:3em;letter-spacing:.14em;color:var(--plum);line-height:1}
 .lobby-side{display:grid;gap:1em;align-content:center}
-.lobby-side .note{font-size:1.05em;max-width:30em}
+.lobby-side .note{font-size:1em;max-width:30em}
 .lobby-side .go{font-size:1.9em;justify-self:start}
-.tvbtns{display:flex;flex-wrap:wrap;gap:.9em;align-items:center}
-.tvbtns .btn{font-size:.9em;padding:.5em .9em}
+.tvbtns{display:grid;grid-template-columns:1fr 1fr;gap:.7em;max-width:30em}
+.tvbtns .btn{font-size:.8em;padding:.5em .7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* category vote, tricks, title cards */
 .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3em;margin-top:1em}
@@ -245,6 +255,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <video class="bgv" id="bgStage" poster="img/stage.webp" muted loop playsinline preload="auto"></video>
   <video class="bgv" id="bgHill" poster="img/hill.webp" muted loop playsinline preload="none"></video>
   <div class="shade"></div>
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="tv-top">
     <img class="tv-logo" src="img/logo.webp" alt="Hop Quiz">
     <div class="tv-round" id="tvRound"></div>
@@ -259,9 +270,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   </div>
   <footer class="tv-strip" id="tvStrip"></footer>
   <div class="tv-warn" id="tvWarn" hidden></div>
+  <div class="flash" id="flash"></div>
   <canvas id="confetti"></canvas>
   <div class="wipe" id="wipe"></div>
-  <div class="film" id="film" hidden><video id="filmV" playsinline preload="none"></video><button type="button" class="btn quiet" data-act="skip">Skip intro</button></div>
+  <div class="film" id="film" hidden><video id="filmV" playsinline preload="none"></video><button type="button" class="btn quiet" data-act="skip" data-t="skipIntro">Skip intro</button></div>
 </div>
 
 <!-- ============ Phone controller ============ -->
@@ -282,9 +294,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ph label{font-weight:700}
 .ph input[type=text]{width:100%;font:inherit;font-size:1.3rem;font-weight:700;padding:12px 14px;border-radius:14px;border:3px solid var(--plum-2);background:var(--ink);color:var(--cream)}
 .ph input.code{font-family:var(--display);font-size:2.6rem;letter-spacing:.3em;text-align:center;text-transform:uppercase;max-width:280px}
-.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .bgrid button{border-radius:16px;background:var(--plum);border:3px solid transparent;padding:6px 4px 4px;display:grid;justify-items:center;gap:2px}
-.bgrid img{height:86px;width:auto}
+.bgrid img{height:72px;width:auto}
 .bgrid span{font-size:.72rem;font-weight:700;line-height:1.1;text-align:center;min-height:2.2em}
 .bgrid button.on{border-color:var(--carrot);background:var(--plum-2)}
 .bgrid button[disabled]{opacity:.3}
@@ -329,12 +341,148 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <main class="ph-main" id="phMain"></main>
 </div>
 
+
+<!-- ============ Effects, new mini-games ============ -->
+<style>
+.beams{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;opacity:.45;transition:opacity .8s}
+.beams i{position:absolute;top:-20%;width:26em;height:150%;background:linear-gradient(180deg,rgba(255,220,150,.5),transparent 75%);transform-origin:50% 0;filter:blur(1.2em);animation:sweep 9s ease-in-out infinite alternate}
+.beams i:nth-child(1){left:6%;--a:-24deg;--b:16deg}
+.beams i:nth-child(2){right:6%;--a:24deg;--b:-16deg;animation-duration:11s;background:linear-gradient(180deg,rgba(255,143,192,.45),transparent 75%)}
+.beams i:nth-child(3){left:42%;--a:-10deg;--b:12deg;animation-duration:13s;background:linear-gradient(180deg,rgba(95,214,204,.4),transparent 75%)}
+@keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.tv[data-ph=lobby] .beams,.tv[data-ph=title] .beams,.tv[data-ph=cat] .beams,.tv[data-ph=reveal] .beams,.tv[data-ph=end] .beams,.tv[data-ph=dash] .beams{opacity:.9}
+.tv[data-ph=dash] .beams i{animation-duration:2.2s}
+.flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
+.flash.go{animation:flash .8s ease-out}
+.flash.w{background:#fff}.flash.g{background:radial-gradient(circle,rgba(87,227,137,.7),transparent 72%)}.flash.r{background:radial-gradient(circle,rgba(255,107,120,.6),transparent 72%)}.flash.y{background:radial-gradient(circle,rgba(255,210,74,.85),transparent 78%)}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.tv-timer.hurry span{color:var(--bad);animation:beat .5s ease-in-out infinite alternate}
+.tv-timer.hurry i::after{background:var(--bad)}
+@keyframes beat{to{transform:scale(1.28)}}
+.bubble.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.tv-logo{animation:bob 3s ease-in-out infinite alternate}
+.tv-main.enter>*{animation:rise .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{transform:translateY(1.6em);opacity:0}}
+.tv-main.enter .card3{animation:dealin .5s cubic-bezier(.3,1.4,.5,1) both}
+.tv-main.enter .card3:nth-child(2){animation-delay:.12s}.tv-main.enter .card3:nth-child(3){animation-delay:.24s}
+@keyframes dealin{from{transform:translateY(3em) rotate(-4deg) scale(.8);opacity:0}}
+.tv-main.enter .answers.ask .ans,.tv-main.enter .stile:not(.rank),.tv-main.enter .mrow>*{animation:dealin .4s cubic-bezier(.3,1.4,.5,1) both}
+.tv-main.enter .answers.ask .ans:nth-child(2),.tv-main.enter .stile:nth-child(2){animation-delay:.08s}
+.tv-main.enter .answers.ask .ans:nth-child(3),.tv-main.enter .stile:nth-child(3){animation-delay:.16s}
+.tv-main.enter .answers.ask .ans:nth-child(4),.tv-main.enter .stile:nth-child(4){animation-delay:.24s}
+.ans.ok{box-shadow:0 0 2.2em rgba(87,227,137,.65);animation:winpulse .8s ease-in-out 3}
+@keyframes winpulse{50%{transform:scale(1.035)}}
+.titlecard,.catpick{position:relative;z-index:0}
+.rays{position:absolute;left:30%;top:50%;width:80em;height:80em;margin:-40em 0 0 -40em;border-radius:50%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,138,31,.2) 0 9deg,transparent 9deg 18deg);animation:spin 40s linear infinite;
+  -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.catpick{display:grid;grid-template-columns:22em minmax(0,1fr);gap:2.2em;align-items:center}
+.catpick .art{width:22em;aspect-ratio:4/3;object-fit:cover;border-radius:1.4em;border:.3em solid var(--cream);box-shadow:0 .6em 0 rgba(0,0,0,.4);animation:spinin .7s cubic-bezier(.3,1.4,.5,1) both}
+.catpick .huge{font-size:4.6em}
+@keyframes spinin{from{transform:rotate(-200deg) scale(.2);opacity:0}}
+.lockn{margin-top:.7em;color:var(--leaf);font-weight:700}
+/* true or false */
+.tflist{display:grid;grid-template-columns:1fr 1fr;gap:.55em .9em}
+.tfrow{display:flex;align-items:center;gap:.7em;background:var(--plum);border:.18em solid var(--plum-2);border-radius:1em;padding:.4em .8em;min-height:3.5em;font-size:1.12em;font-weight:700;line-height:1.2}
+.tfrow .let{flex:none;font-family:var(--display);font-weight:400;width:1.5em;height:1.5em;border-radius:.35em;display:grid;place-items:center;color:var(--ink);background:var(--cream)}
+.tfrow .txt{flex:1}
+.tv-main.enter .tfrow{animation:rise .4s both}
+.tfv{flex:none;font-family:var(--display);font-weight:400;font-size:1.1em;padding:.1em .6em;border-radius:.6em;color:var(--ink);animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:inherit}
+.tfrow.yes{animation:tfyes .4s both!important}.tfrow.no{animation:tfno .4s both!important}
+.tfrow.yes .tfv{background:var(--good)}.tfrow.no .tfv{background:var(--bad)}
+@keyframes tfyes{from{border-color:var(--plum-2)}to{border-color:var(--good);background:#1f5a3a}}
+@keyframes tfno{from{border-color:var(--plum-2)}to{border-color:var(--bad);background:#5a2233}}
+.tfq .qtext{font-size:1.9em;margin-bottom:.4em}
+/* closest guess */
+.gbig{font-family:var(--display);font-size:9em;color:var(--carrot);text-align:center;line-height:1;text-shadow:0 .06em 0 var(--ink);animation:wob 1.4s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-8deg) scale(.95)}to{transform:rotate(8deg) scale(1.08)}}
+.gline{position:relative;height:13em;margin:.6em 4em 0}
+.gtrack{position:absolute;left:-2em;right:-2em;top:7.5em;height:.7em;border-radius:1em;background:rgba(255,242,218,.3)}
+.gpin{position:absolute;top:.8em;display:grid;justify-items:center;gap:.12em;transform:translateX(-50%);animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}
+.gpin i{display:block;width:3.2em;height:3.2em;border-radius:50%;overflow:hidden;background:var(--c);border:.16em solid var(--ink)}
+.gpin i img,.dl-av img{width:100%;height:100%;object-fit:cover;object-position:50% 6%}
+.gpin b{font-family:var(--display);font-weight:400;font-size:1.15em;background:rgba(23,10,30,.88);border-radius:.6em;padding:0 .45em;border-bottom:.15em solid var(--c);white-space:nowrap}
+.gpin::after{content:"";width:.22em;height:1.5em;background:var(--c)}
+@keyframes drop{from{transform:translate(-50%,-4em);opacity:0}}
+.gans{position:absolute;top:8.2em;display:grid;justify-items:center;transform:translateX(-50%);animation:rise2 .6s cubic-bezier(.3,1.6,.5,1) both}
+.gans::before{content:"";width:.3em;height:1.3em;background:var(--gold)}
+.gans b{font-family:var(--display);font-weight:400;font-size:2.4em;color:var(--gold);text-shadow:0 .07em 0 var(--ink);white-space:nowrap;line-height:1.1}
+.gans img{display:none}
+@keyframes rise2{from{transform:translate(-50%,3em) scale(.4);opacity:0}}
+/* carrot dash */
+.dashq{position:relative}
+.dashq .qtext{font-size:1.8em;margin-bottom:.3em}
+.dlanes{display:grid;gap:.5em}
+.dl{display:grid;grid-template-columns:8em minmax(0,1fr) 3.4em;gap:.8em;align-items:center}
+.dl-nm{font-weight:700;font-size:1.15em;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-tr{position:relative;height:1.4em;border-radius:1em;background:rgba(255,242,218,.2);margin:0 3.2em 0 1.3em}
+.dl-fill{position:absolute;inset:0 auto 0 0;border-radius:1em;background:var(--c);transition:width .2s linear}
+.dl-av{position:absolute;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;overflow:hidden;background:var(--c);border:.14em solid var(--ink);transition:left .2s linear}
+.dl-av.hop{animation:hopy .2s ease-out}
+@keyframes hopy{50%{transform:translateY(-.8em) rotate(10deg)}}
+.dl-goal{position:absolute;right:-3.1em;top:50%;height:2.5em;width:auto;margin-top:-1.25em}
+.dl-n{font-family:var(--display);font-size:1.5em;font-variant-numeric:tabular-nums}
+.dl.fin .dl-n{color:var(--gold)}
+.dl.fin .dl-tr{box-shadow:0 0 1em rgba(255,210,74,.6)}
+.go321{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-family:var(--display);font-size:13em;color:var(--gold);text-shadow:0 .06em 0 var(--ink);pointer-events:none;z-index:3;line-height:1;white-space:nowrap}
+.go321.pop{animation:cd .9s ease-out both}
+@keyframes cd{from{transform:translate(-50%,-50%) scale(2.4);opacity:0}25%{opacity:1}70%{opacity:1}to{transform:translate(-50%,-50%) scale(.8);opacity:0}}
+.tv[data-ph=dash] .tv-strip{display:none}
+/* strip badges */
+.rx{position:relative}
+.rx-b{font-family:var(--display);font-size:.95em;background:var(--gold);color:var(--ink);border-radius:1em;padding:.05em .6em;white-space:nowrap;animation:pop .5s .5s cubic-bezier(.3,1.6,.5,1) both}
+.rx-b.fire,.pc-fire{background:linear-gradient(180deg,#ffd24a,#ff6a1f)}
+.rx img.crown{display:inline-block;height:1.2em;width:auto;max-width:none;margin:0 .25em 0 0;vertical-align:-.22em;filter:none}
+.pc.lead{box-shadow:0 0 1.2em rgba(255,210,74,.55);border-bottom-color:var(--gold)}
+.pc.lead::before{content:"";position:absolute;top:-1.55em;left:50%;width:2em;height:2em;margin-left:-1em;background:url(img/trophy.webp) center/contain no-repeat;animation:bob 1.2s ease-in-out infinite alternate}
+.pc-fire{position:absolute;top:2.5em;right:-.5em;color:var(--ink);font-family:var(--display);font-size:.9em;border-radius:1em;padding:0 .5em}
+.pc-tick{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.rank li{animation:rise .5s both}
+.winfilm{animation:spinin .8s cubic-bezier(.3,1.3,.5,1) both}
+/* phone */
+.ph-main.enter>*{animation:phin .28s ease-out both}
+@keyframes phin{from{transform:translateY(10px);opacity:0}}
+.icewrap.guard .opt{pointer-events:none;filter:saturate(.4) brightness(.8)}
+.ice.crack{animation:crack .26s ease-in forwards}
+@keyframes crack{to{transform:scale(1.15) rotate(3deg);opacity:0}}
+.tfbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt.big{min-height:120px;justify-content:center;text-align:center;font-family:var(--display);font-weight:400;font-size:1.7rem}
+.opt.big .txt{flex:none}
+.tfcard{min-height:150px;display:grid;align-content:center}
+.tfdots{display:flex;gap:8px;justify-content:center}
+.tfdots i{width:14px;height:14px;border-radius:50%;background:rgba(255,242,218,.25)}
+.tfdots i.on{background:var(--carrot)}
+.gval{font-family:var(--display);font-size:3.2rem;color:var(--gold);text-align:center;line-height:1.1}
+.ph input[type=range]{width:100%;height:48px;accent-color:var(--carrot);touch-action:pan-x}
+.gbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gbtns .btn{padding:.6em .2em;font-size:.95rem}
+.hopbtn{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;font-family:var(--display);font-size:3rem;color:var(--ink);background:radial-gradient(circle at 35% 30%,#ffc46b,var(--carrot) 60%,var(--carrot-deep));box-shadow:0 14px 0 #8a3a05,0 20px 30px rgba(0,0,0,.5);touch-action:none;transition:filter .2s}
+.hopbtn[disabled]{filter:grayscale(.8) brightness(.7)}
+.hopbtn.hit{animation:press .1s ease-out}
+@keyframes press{50%{transform:translateY(10px) scale(.96);box-shadow:0 4px 0 #8a3a05}}
+.dbar{width:100%;height:18px;border-radius:18px;background:rgba(255,242,218,.18);overflow:hidden}
+.dbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),var(--gold));transition:width .1s linear}
+.catart{width:min(80vw,340px);aspect-ratio:4/3;object-fit:cover;border-radius:22px;border:4px solid var(--cream);animation:spinin .6s cubic-bezier(.3,1.4,.5,1) both}
+.res{position:relative;z-index:0}
+.res::before{content:"";position:absolute;inset:-20px;border-radius:30px;pointer-events:none;opacity:0;z-index:-1}
+.res.good::before{background:radial-gradient(closest-side,rgba(87,227,137,.6),transparent);animation:flash .9s ease-out}
+.res.bad::before{background:radial-gradient(closest-side,rgba(255,107,120,.5),transparent);animation:flash .9s ease-out}
+.res .result{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.pill.fire{background:linear-gradient(180deg,#ffd24a,#ff6a1f);color:var(--ink)}
+</style>
+
 <script src="js/qrcode.js"></script>
 <script src="js/peerjs.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/questions.js"></script>
 <script src="js/questions2.js"></script>
-<script src="js/voice.js"></script>
+<script src="js/questions3.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/extras2.js"></script>
+<script src="js/pl.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/voice_pl.js"></script>
 <script src="js/net.js"></script>
 <script src="js/game.js"></script>
 </body>

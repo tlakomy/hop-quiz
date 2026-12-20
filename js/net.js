@@ -75,6 +75,7 @@ function peerHost(onChange) {
     });
   }
   if (!window.Peer) H.st = 'off'; else open();
+  setInterval(() => { if (!H.last) return; for (const c of H.map.values()) if (c.conn.open) { try { c.conn.send({ t: 's', g: H.last }); } catch {} } }, 2000);
   return {
     kind: 'peer', get code() { return H.code; }, status: () => H.st, rival: () => false,
     push(g) { H.last = clone(g); for (const c of H.map.values()) if (c.conn.open) { try { c.conn.send({ t: 's', g: H.last }); } catch {} } },
@@ -84,7 +85,7 @@ function peerHost(onChange) {
   };
 }
 function peerJoin(code, onChange) {
-  const C = { st: 'wait', g: null, conn: null, peer: null, last: null, timer: null, gone: false };
+  const C = { st: 'wait', g: null, conn: null, peer: null, last: null, timer: null, gone: false, seen: 0 };
   const retry = ms => { clearTimeout(C.timer); if (!C.gone) C.timer = setTimeout(() => { if (!(C.conn && C.conn.open)) connect(); }, ms); };
   function connect() {
     if (C.gone) return;
@@ -92,8 +93,8 @@ function peerJoin(code, onChange) {
     if (C.peer.disconnected) { try { C.peer.reconnect(); } catch {} return retry(2500); }
     let conn;
     try { conn = C.conn = C.peer.connect(PREFIX + code, { reliable: true }); } catch { return retry(3000); }
-    conn.on('open', () => { C.st = 'on'; if (C.last) { try { conn.send(C.last); } catch {} } onChange(); });
-    conn.on('data', m => { if (m && m.t === 's' && m.g && typeof m.g === 'object') { C.g = m.g; onChange(); } });
+    conn.on('open', () => { C.st = 'on'; C.seen = Date.now(); if (C.last) { try { conn.send(C.last); } catch {} } onChange(); });
+    conn.on('data', m => { C.seen = Date.now(); if (m && m.t === 's' && m.g && typeof m.g === 'object') { C.g = m.g; onChange(); } });
     conn.on('close', () => { if (C.conn === conn) { C.g = null; if (C.st === 'on') C.st = 'wait'; onChange(); retry(1500); } });
     conn.on('error', () => {});
     retry(9000);                      // watchdog: try again if nothing opens
@@ -106,7 +107,12 @@ function peerJoin(code, onChange) {
     peer.on('error', e => { C.st = e && e.type === 'peer-unavailable' ? 'nocode' : 'off'; onChange(); retry(3000); });
   }
   if (!window.Peer) C.st = 'off'; else boot();
-  const beat = setInterval(() => { if (C.conn && C.conn.open && C.last) { try { C.conn.send(C.last); } catch {} } }, 2000);
+  const beat = setInterval(() => {
+    if (!(C.conn && C.conn.open)) return;
+    /* The TV repeats its state every 2 s. Silence for 9 s means the link is dead (TV reloaded, Wi-Fi blip): reconnect. */
+    if (Date.now() - C.seen > 9000) { const old = C.conn; C.conn = null; C.g = null; C.st = 'wait'; try { old.close(); } catch {} onChange(); return connect(); }
+    if (C.last) { try { C.conn.send(C.last); } catch {} }
+  }, 2000);
   return {
     kind: 'peer', status: () => C.st,
     state: () => (C.conn && C.conn.open ? C.g : null),

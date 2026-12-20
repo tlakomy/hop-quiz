@@ -61,5 +61,22 @@ window.HOP_VO = {
   "fin2": "The golden carrot is waiting!",
   "end1": "We have a winner! Take a bow!",
   "end2": "What a finish! The golden carrot has a new owner.",
-  "end3": "And that\u2019s the show! Thanks for hopping by."
+  "end3": "And that\u2019s the show! Thanks for hopping by.",
+  "tft1": "Mini-game time! Hop or flop: true or false?",
+  "tft2": "True or false? Trust your whiskers.",
+  "guesst1": "Mini-game time! The closest guess wins.",
+  "guesst2": "Nobody knows this one. Just get close!",
+  "dasht1": "Carrot Dash! Tap as fast as you can!",
+  "dasht2": "Warm up those thumbs. It\u2019s race time!",
+  "go1": "Go, go, go!",
+  "go2": "Hop, hop, hop!",
+  "dashr1": "What a race!",
+  "dashr2": "Thumbs of steel!",
+  "guessr1": "And the answer is\u2026",
+  "guessr2": "Let\u2019s see who came closest.",
+  "cat1": "Good choice!",
+  "cat2": "The burrow has spoken.",
+  "cat3": "Down we go!",
+  "streak1": "Somebunny is on fire!",
+  "streak2": "A hot streak! Keep it going."
 };
