@@ -17,7 +17,8 @@ same Wi-Fi gives the most reliable connection.
 - `index.html` - layout and styles for the chooser, TV and phone
 - `js/game.js` - the show: rounds, scoring, TV and phone screens
 - `js/net.js` - the live link between TV and phones
-- `js/questions.js`, `js/extras.js` - questions, picture rounds, mini-game sets (edit these to add your own)
+- `js/questions.js`, `js/questions2.js`, `js/extras.js` - questions, picture rounds, mini-game sets (edit these to add your own)
+- `js/voice.js` - the host's lines; each has a recording in `audio/vo/`
 - `img/`, `anim/`, `cat/`, `pic/`, `vid/`, `audio/` - art, animation, film and sound generated with Runway
 
 It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pages).

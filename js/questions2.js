@@ -1,0 +1,127 @@
+// Hop Quiz question pack 2: 13 more questions per category (104 in all).
+// Same shape as questions.js: [question, correct answer, wrong, wrong, wrong].
+(() => {
+const more = {
+  hole: [
+    ['What is a group of rabbits living together properly called?', 'A colony', 'A pride', 'A gaggle', 'A troop'],
+    ['What is a male rabbit called?', 'A buck', 'A boar', 'A tom', 'A drake'],
+    ['Rabbits are crepuscular. When are they most active?', 'At dawn and dusk', 'At midday', 'In the dead of night', 'Only in winter'],
+    ['Roughly how long is a rabbit\u2019s pregnancy?', 'About one month', 'About one week', 'About three months', 'About six months'],
+    ['Which of these can a rabbit NOT physically do?', 'Vomit', 'Swim', 'Purr', 'Sleep with its eyes open'],
+    ['Why does a rabbit thump a hind foot on the ground?', 'To warn others of danger', 'To ask for food', 'To cool itself down', 'To mark the start of a race'],
+    ['Which body part helps a rabbit get rid of excess heat?', 'Its ears', 'Its whiskers', 'Its tail', 'Its nose'],
+    ['In the Chinese zodiac, which animal comes straight after the Rabbit?', 'Dragon', 'Tiger', 'Snake', 'Horse'],
+    ['Which is the smallest rabbit species in the world?', 'Pygmy rabbit', 'Volcano rabbit', 'Riverine rabbit', 'Swamp rabbit'],
+    ['A hare\u2019s resting place, a shallow dip in the ground, is called a\u2026', 'Form', 'Sett', 'Drey', 'Holt'],
+    ['How many toes does a rabbit have on each front foot?', 'Five', 'Three', 'Four', 'Six'],
+    ['The Flemish Giant rabbit breed comes from which modern country?', 'Belgium', 'The Netherlands', 'Germany', 'France'],
+    ['One theory says the Roman name \u201cHispania\u201d (Spain) comes from a Phoenician phrase meaning what?', 'Land of rabbits', 'Land of the setting sun', 'Land of olives', 'Land of horses']
+  ],
+  patch: [
+    ['Which country grows by far the most carrots?', 'China', 'India', 'United States', 'Russia'],
+    ['Which fruit carries its seeds on the outside?', 'Strawberry', 'Kiwi', 'Fig', 'Pomegranate'],
+    ['Along with basil, which nut goes into traditional pesto alla genovese?', 'Pine nuts', 'Walnuts', 'Almonds', 'Cashews'],
+    ['What is the main ingredient of hummus?', 'Chickpeas', 'Lentils', 'Broad beans', 'Peas'],
+    ['Before pumpkins took over, which vegetable was carved into Halloween lanterns in Ireland?', 'Turnip', 'Beetroot', 'Marrow', 'Cabbage'],
+    ['Tofu is made from which plant?', 'Soybean', 'Rice', 'Chickpea', 'Cassava'],
+    ['Which spice is the dried flower bud of a tree?', 'Clove', 'Nutmeg', 'Cinnamon', 'Cumin'],
+    ['Vanilla pods come from which kind of plant?', 'An orchid', 'A palm', 'A cactus', 'A fern'],
+    ['Which grain is traditional Japanese sake brewed from?', 'Rice', 'Barley', 'Millet', 'Wheat'],
+    ['Which of these is NOT a citrus fruit?', 'Lychee', 'Kumquat', 'Pomelo', 'Yuzu'],
+    ['What colour are the flowers of the wild carrot, also known as Queen Anne\u2019s lace?', 'White', 'Orange', 'Purple', 'Yellow'],
+    ['The chemical capsaicin gives which food its heat?', 'Chilli peppers', 'Horseradish', 'Black pepper', 'Ginger'],
+    ['Which Italian cheese is traditionally made from buffalo milk?', 'Mozzarella', 'Parmesan', 'Gorgonzola', 'Pecorino']
+  ],
+  hist: [
+    ['Who was the first emperor of Rome?', 'Augustus', 'Julius Caesar', 'Nero', 'Caligula'],
+    ['In which year was Magna Carta sealed?', '1215', '1066', '1348', '1415'],
+    ['Whose expedition first sailed around the world, although he died on the way?', 'Ferdinand Magellan', 'Francis Drake', 'Vasco da Gama', 'James Cook'],
+    ['In which city was Archduke Franz Ferdinand assassinated in 1914?', 'Sarajevo', 'Vienna', 'Belgrade', 'Budapest'],
+    ['Who was the first human in space?', 'Yuri Gagarin', 'Alan Shepard', 'Neil Armstrong', 'Gherman Titov'],
+    ['The Hundred Years\u2019 War was fought mainly between which two kingdoms?', 'England and France', 'Spain and Portugal', 'France and Austria', 'England and Scotland'],
+    ['Which Roman city was buried by Mount Vesuvius in AD 79?', 'Pompeii', 'Troy', 'Carthage', 'Ephesus'],
+    ['Who was the last pharaoh of ancient Egypt?', 'Cleopatra VII', 'Nefertiti', 'Tutankhamun', 'Ramesses II'],
+    ['Which Polish astronomer put the Sun, not the Earth, at the centre in a book published in 1543?', 'Nicolaus Copernicus', 'Johannes Kepler', 'Tycho Brahe', 'Galileo Galilei'],
+    ['The Viking Leif Erikson is thought to have reached which continent around the year 1000?', 'North America', 'Africa', 'Asia', 'South America'],
+    ['Which empire did Genghis Khan found?', 'The Mongol Empire', 'The Ottoman Empire', 'The Persian Empire', 'The Mughal Empire'],
+    ['What was the first artificial satellite, launched in 1957?', 'Sputnik 1', 'Explorer 1', 'Vostok 1', 'Telstar'],
+    ['In 1867 the United States bought Alaska from which country?', 'Russia', 'Canada', 'Britain', 'Spain']
+  ],
+  wild: [
+    ['Which is the largest living species of penguin?', 'Emperor penguin', 'King penguin', 'Gentoo penguin', 'Ad\u00e9lie penguin'],
+    ['Which is the only mammal capable of true powered flight?', 'Bat', 'Flying squirrel', 'Sugar glider', 'Colugo'],
+    ['Counting its claws, how many legs does a lobster have?', 'Ten', 'Six', 'Eight', 'Twelve'],
+    ['What is a young eel called?', 'An elver', 'A fry', 'A smolt', 'A parr'],
+    ['Which living bird has the largest wingspan?', 'Wandering albatross', 'Andean condor', 'Mute swan', 'Bald eagle'],
+    ['Which big cat cannot fully retract its claws?', 'Cheetah', 'Leopard', 'Jaguar', 'Lion'],
+    ['What is the largest living lizard?', 'Komodo dragon', 'Gila monster', 'Green iguana', 'Frilled lizard'],
+    ['Which land animal has the highest blood pressure?', 'Giraffe', 'Elephant', 'Cheetah', 'Horse'],
+    ['Which of these mammals lays eggs?', 'Echidna', 'Opossum', 'Armadillo', 'Hedgehog'],
+    ['How many compartments does a cow\u2019s stomach have?', 'Four', 'Two', 'Three', 'Seven'],
+    ['Which is the only bird that can fly backwards?', 'Hummingbird', 'Kingfisher', 'Swift', 'Kestrel'],
+    ['What is the largest animal known ever to have lived?', 'Blue whale', 'Argentinosaurus', 'Megalodon', 'Sperm whale'],
+    ['A female fox is called a\u2026', 'Vixen', 'Doe', 'Sow', 'Jenny']
+  ],
+  star: [
+    ['Which dwarf planet did its discoverers nickname \u201cEasterbunny\u201d?', 'Makemake', 'Haumea', 'Eris', 'Sedna'],
+    ['What is the hardest natural mineral?', 'Diamond', 'Quartz', 'Corundum', 'Topaz'],
+    ['How many bones are in the adult human body?', '206', '186', '212', '248'],
+    ['Which planet has the most known moons?', 'Saturn', 'Jupiter', 'Uranus', 'Neptune'],
+    ['What is the most abundant element in the universe?', 'Hydrogen', 'Helium', 'Oxygen', 'Carbon'],
+    ['Who was the second person to walk on the Moon?', 'Buzz Aldrin', 'Michael Collins', 'Pete Conrad', 'Alan Shepard'],
+    ['What does a Geiger counter measure?', 'Radiation', 'Earthquakes', 'Wind speed', 'Sound'],
+    ['Which colour of visible light has the shortest wavelength?', 'Violet', 'Red', 'Green', 'Yellow'],
+    ['Which is the nearest large galaxy to the Milky Way?', 'Andromeda', 'Triangulum', 'Sombrero', 'Whirlpool'],
+    ['Which part of a cell is nicknamed its powerhouse?', 'Mitochondrion', 'Nucleus', 'Ribosome', 'Golgi apparatus'],
+    ['Who set out the three laws of motion in 1687?', 'Isaac Newton', 'Galileo Galilei', 'Johannes Kepler', 'Robert Hooke'],
+    ['How many planets in our Solar System have rings?', 'Four', 'One', 'Two', 'Three'],
+    ['At sea level, water boils at how many degrees Fahrenheit?', '212', '100', '180', '232']
+  ],
+  globe: [
+    ['Which is the longest river in South America?', 'The Amazon', 'The Paran\u00e1', 'The Orinoco', 'The Magdalena'],
+    ['What is the capital of New Zealand?', 'Wellington', 'Auckland', 'Christchurch', 'Queenstown'],
+    ['Which African country has the largest population?', 'Nigeria', 'Ethiopia', 'Egypt', 'South Africa'],
+    ['Which is the smallest continent by land area?', 'Australia', 'Europe', 'Antarctica', 'South America'],
+    ['Mount Everest sits on the border between Nepal and which country?', 'China', 'India', 'Bhutan', 'Pakistan'],
+    ['Which strait separates Europe from Africa at the mouth of the Mediterranean?', 'Strait of Gibraltar', 'The Bosphorus', 'Strait of Hormuz', 'Strait of Messina'],
+    ['Which is the only African country with coasts on both the Atlantic and Indian Oceans?', 'South Africa', 'Mozambique', 'Namibia', 'Kenya'],
+    ['Which is the deepest lake in the world?', 'Lake Baikal', 'Lake Tanganyika', 'Lake Superior', 'Lake Titicaca'],
+    ['The ancient rock-cut city of Petra is in which country?', 'Jordan', 'Egypt', 'Syria', 'Lebanon'],
+    ['Counting polar deserts, which is the largest desert on Earth?', 'Antarctica', 'The Sahara', 'The Arabian Desert', 'The Gobi'],
+    ['Which US state is the largest by area?', 'Alaska', 'Texas', 'California', 'Montana'],
+    ['Which river flows through Warsaw?', 'The Vistula', 'The Oder', 'The Danube', 'The Elbe'],
+    ['Which country has the longest coastline in the world?', 'Canada', 'Russia', 'Indonesia', 'Norway']
+  ],
+  screen: [
+    ['In the Winnie-the-Pooh stories, which long-eared character is a fussy gardener?', 'Rabbit', 'Eeyore', 'Piglet', 'Owl'],
+    ['In \u201cZootopia\u201d, what kind of animal is Judy Hopps\u2019s partner Nick Wilde?', 'A fox', 'A weasel', 'A wolf', 'A raccoon'],
+    ['Which 1978 animated film follows rabbits fleeing their doomed warren?', 'Watership Down', 'The Plague Dogs', 'The Secret of NIMH', 'The Rescuers'],
+    ['In the original 1996 \u201cSpace Jam\u201d, which basketball star teams up with Bugs Bunny?', 'Michael Jordan', 'Shaquille O\u2019Neal', 'Magic Johnson', 'Charles Barkley'],
+    ['Who wrote \u201cThe Velveteen Rabbit\u201d?', 'Margery Williams', 'Beatrix Potter', 'A. A. Milne', 'Kenneth Grahame'],
+    ['In \u201cSuper Mario Odyssey\u201d, the villainous Broodals are a family of which animal?', 'Rabbits', 'Moles', 'Crows', 'Turtles'],
+    ['In \u201cBambi\u201d, what kind of animal is Flower?', 'A skunk', 'A rabbit', 'A fawn', 'A hedgehog'],
+    ['Which author created the detective Hercule Poirot?', 'Agatha Christie', 'Arthur Conan Doyle', 'Dorothy L. Sayers', 'Georges Simenon'],
+    ['In \u201cThe Lord of the Rings\u201d, what does Sam cook with the rabbits Gollum catches?', 'A stew', 'A pie', 'A roast on a spit', 'Dumplings'],
+    ['Which film won the very first Academy Award for Best Animated Feature?', 'Shrek', 'Monsters, Inc.', 'Toy Story', 'Spirited Away'],
+    ['In \u201cAlice\u2019s Adventures in Wonderland\u201d, what does the White Rabbit pull from his waistcoat pocket?', 'A watch', 'A key', 'A fan', 'A scroll'],
+    ['Who was the original voice of Bugs Bunny?', 'Mel Blanc', 'Tex Avery', 'Chuck Jones', 'Walt Disney'],
+    ['In \u201cMinecraft\u201d, which food do you feed rabbits to breed them?', 'Carrots', 'Wheat', 'Seeds', 'Apples']
+  ],
+  odd: [
+    ['How many sides does a dodecagon have?', '12', '10', '11', '20'],
+    ['How many lines are there on a standard musical stave?', 'Five', 'Four', 'Six', 'Seven'],
+    ['What is the only even prime number?', 'Two', 'Zero', 'Four', 'Six'],
+    ['Which language has the most native speakers in the world?', 'Mandarin Chinese', 'English', 'Spanish', 'Hindi'],
+    ['In tennis, what is a score of zero called?', 'Love', 'Nil', 'Duck', 'Blank'],
+    ['How many small squares are on each face of a standard Rubik\u2019s Cube?', 'Nine', 'Six', 'Eight', 'Twelve'],
+    ['What do you call a word that reads the same backwards and forwards?', 'A palindrome', 'An anagram', 'An acronym', 'A homonym'],
+    ['In the NATO phonetic alphabet, which word stands for the letter Q?', 'Quebec', 'Queen', 'Quartz', 'Quota'],
+    ['How many minutes are there in a full day?', '1,440', '1,240', '1,640', '2,400'],
+    ['Which chess piece can jump over other pieces?', 'Knight', 'Bishop', 'Rook', 'Queen'],
+    ['The \u201cbunny hop\u201d is a basic trick in which sport?', 'BMX and mountain biking', 'Figure skating', 'Snooker', 'Archery'],
+    ['What is the Roman numeral for 50?', 'L', 'V', 'C', 'D'],
+    ['How many strings does a standard cello have?', 'Four', 'Three', 'Five', 'Six']
+  ]
+};
+for (const k in more) window.HOP_QS[k].push(...more[k]);
+})();
