@@ -7,17 +7,24 @@
 <meta name="claude:search" content="Hop Quiz is a party trivia game with animated bunny characters, in English and Polish, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks one of twelve bunnies, votes on categories, plays tricks on rivals, answers picture rounds and plays five mini-games: ordering, matching, true or false, closest guess and a tapping race. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
 <meta name="description" content="Hop Quiz: a bunny quiz night for the big screen. The TV runs the show and every phone is a buzzer.">
 <link rel="icon" href="img/trophy.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/titan-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Titan One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/titan-one-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Titan One";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/titan-one-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Fonts are served from this site (both carry Polish letters), so they also load where outside fonts are blocked. */
 /* Plan: a game show staged in a rabbit burrow at night. One dark world, no light theme.
    Layout: TV = 16:9 stage sized in em from the viewport; phone = one thumb-reachable column. */
 :root{
   --soil:#1a0d22; --plum:#3b1d4f; --plum-2:#5a3274; --carrot:#ff8a1f; --carrot-deep:#c9560a;
   --leaf:#7ddc5c; --cream:#fff2da; --ink:#170a1e; --good:#57e389; --bad:#ff6b78; --gold:#ffd24a;
   --a0:#ff9a3d; --a1:#86e06a; --a2:#ff8fc0; --a3:#5fd6cc;
-  --display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
-  --body:"Atkinson Hyperlegible","Verdana","Segoe UI",sans-serif;
+  --display:"Titan One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Nunito","Verdana","Segoe UI",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -68,8 +75,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="ch-lang" role="group" aria-label="Language / Język"><button type="button" data-lang="en">English</button><button type="button" data-lang="pl">Polski</button></div>
   <p class="ch-tag" data-t="ch_tag">A quiz night for the big screen. The TV runs the show and every phone is a buzzer. Which one is this?</p>
   <div class="ch-btns">
-    <button type="button" data-mode="tv" id="pickTv"><b data-t="ch_tv">This is the TV</b><span data-t="ch_tvSub">Show the stage, questions and scores here</span></button>
-    <button type="button" data-mode="phone" id="pickPhone"><b data-t="ch_ph">I'm playing</b><span data-t="ch_phSub">Use this phone to pick a bunny and answer</span></button>
+    <button type="button" data-mode="tv" id="pickTv"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b data-t="ch_tv">This is the TV</b><span data-t="ch_tvSub">Show the stage, questions and scores here</span></button>
+    <button type="button" data-mode="phone" id="pickPhone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><b data-t="ch_ph">I'm playing</b><span data-t="ch_phSub">Use this phone to pick a bunny and answer</span></button>
   </div>
   <div class="ch-cast" aria-hidden="true">
     <img src="img/b0.webp" alt=""><img src="img/b8.webp" alt=""><img src="img/b2.webp" alt=""><img src="img/b1.webp" alt=""><img src="img/b9.webp" alt=""><img src="img/b3.webp" alt="">
@@ -470,6 +477,111 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .res.bad::before{background:radial-gradient(closest-side,rgba(255,107,120,.5),transparent);animation:flash .9s ease-out}
 .res .result{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 .pill.fire{background:linear-gradient(180deg,#ffd24a,#ff6a1f);color:var(--ink)}
+</style>
+
+
+<!-- ============ Look: glossy buttons, chips, glow ============ -->
+<style>
+body{font-weight:600}
+b,strong,label{font-weight:800}
+h1,h2,h3{letter-spacing:.01em}
+/* buttons */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.5em;border-radius:.9em;padding:.55em 1.2em;color:#3a1600;
+  background:linear-gradient(180deg,#ffcf6b 0%,#ff9a2e 48%,#f2680c 100%);text-shadow:0 .05em 0 rgba(255,255,255,.45);
+  box-shadow:0 .3em 0 #a84300,0 .6em 1.2em rgba(255,138,31,.4),inset 0 .12em 0 rgba(255,255,255,.65),inset 0 -.14em 0 rgba(120,40,0,.18);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,62%{left:-60%}100%{left:135%}}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(.22em);box-shadow:0 .08em 0 #a84300,0 .2em .5em rgba(255,138,31,.4),inset 0 .12em 0 rgba(255,255,255,.65)}
+.btn[disabled]{opacity:.75;filter:grayscale(.75) brightness(.8);cursor:default}
+.btn[disabled]::after{display:none}
+.btn .ic{flex:none;width:1em;height:1em}
+.btn.quiet{font-family:var(--body);font-weight:800;color:var(--cream);text-shadow:0 .06em 0 rgba(0,0,0,.35);background:linear-gradient(180deg,#9462cf,#55297d);
+  box-shadow:0 .28em 0 #2a1239,0 .5em 1em rgba(0,0,0,.35),inset 0 .1em 0 rgba(255,255,255,.35)}
+.btn.quiet::after{animation-duration:5s;opacity:.5}
+.btn.go{animation:gopulse 1.5s ease-in-out infinite}
+.btn.go[disabled]{animation:none}
+.btn.go .ic{fill:currentColor;stroke:none}
+@keyframes gopulse{50%{transform:scale(1.05);box-shadow:0 .3em 0 #a84300,0 0 2.4em rgba(255,190,80,.95),inset 0 .12em 0 rgba(255,255,255,.65)}}
+/* lobby */
+.joincard{background:linear-gradient(180deg,#fffaf0,#ffe6bb);border:.22em solid #fff;transform:rotate(-1.2deg);animation:cardglow 5s linear infinite}
+@keyframes cardglow{0%,100%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(255,138,31,.75)}33%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(255,143,192,.8)}66%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(95,214,204,.8)}}
+.joincard h2{font-size:2.1em;background:linear-gradient(180deg,#ff9a2e,#d2440a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.joincard ol{font-weight:800}
+.qr{padding:.35em;background:#fff;border-radius:.9em;animation:qrpulse 1.8s ease-in-out infinite}
+@keyframes qrpulse{0%,100%{box-shadow:0 0 0 .2em var(--carrot)}50%{box-shadow:0 0 0 .2em var(--carrot),0 0 0 .75em rgba(255,138,31,.22)}}
+.roomcode{font-weight:800}
+.codetiles{display:flex;gap:.3em;margin-top:.3em}
+.roomcode .codetiles b{display:grid;place-items:center;width:1.3em;height:1.45em;font-size:2.5em;letter-spacing:0;line-height:1;border-radius:.2em;color:var(--gold);
+  background:linear-gradient(180deg,#6b3d8c,#3b1d4f);box-shadow:0 .1em 0 #1f0d2b,inset 0 .06em 0 rgba(255,255,255,.3);text-shadow:0 .05em 0 #170a1e;animation:tilebob 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
+@keyframes tilebob{0%,70%,100%{transform:none}35%{transform:translateY(-.14em) rotate(-3deg)}}
+.lobby-side .note{background:rgba(23,10,30,.62);border-radius:1em;padding:.6em .9em;border-left:.3em solid var(--leaf)}
+.lobby{grid-template-columns:auto minmax(0,1fr);gap:1.3em 2.2em}
+.lobby-side{align-content:center;justify-items:start;gap:.9em}
+.lobby-side .go{font-size:1.75em;padding:.5em .9em;white-space:nowrap;max-width:100%}
+.tvbtns{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em .9em;max-width:none}
+@media (max-aspect-ratio:1/1){.tvbtns{grid-template-columns:1fr 1fr;width:100%}.lobby-side{justify-items:center}}
+.tvbtns .btn.chip{justify-content:flex-start;text-align:left;font-size:.95em;padding:.42em .7em .42em .45em;border-radius:1em;border:.1em solid rgba(255,255,255,.22);overflow:hidden}
+.chip .ic{width:1.9em;height:1.9em;padding:.38em;border-radius:50%;background:rgba(23,10,30,.55);color:var(--gold);box-shadow:inset 0 0 0 .08em rgba(255,210,74,.35)}
+.chip span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lamp{flex:none;width:.75em;height:.75em;border-radius:50%;background:#6b5a78;box-shadow:inset 0 0 0 .12em rgba(0,0,0,.35)}
+.chip.on .lamp{background:var(--good);box-shadow:0 0 .7em var(--good)}
+.chip.on{background:linear-gradient(180deg,#a66fe0,#63318f)}
+/* top bar */
+.tv-round{background:rgba(23,10,30,.62);border:.08em solid rgba(255,138,31,.55);border-radius:999px;padding:.12em .8em;font-size:1.35em}
+.tv-round:empty{display:none}
+.tv-timer span{color:var(--gold);text-shadow:0 .07em 0 var(--ink)}
+.tv-timer i{height:1.15em;border:.12em solid rgba(255,242,218,.35);background:rgba(23,10,30,.6)}
+.tv-timer i::after{background:repeating-linear-gradient(110deg,#ffb347 0 .7em,#ff8a1f .7em 1.4em);box-shadow:0 0 .8em rgba(255,138,31,.7)}
+.bubble{border:.14em solid var(--ink);box-shadow:0 .3em 0 rgba(0,0,0,.35);font-weight:800}
+/* headings */
+.big{text-shadow:0 .07em 0 var(--ink),0 .16em .3em rgba(0,0,0,.5)}
+.huge,.winner h2{background:linear-gradient(180deg,#ffe58a 5%,#ffab2e 50%,#f0560a 95%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .05em 0 #170a1e) drop-shadow(0 .12em .2em rgba(0,0,0,.5))}
+.qcat{text-shadow:0 .06em 0 var(--ink)}
+.qtext{font-family:var(--display);font-weight:400;text-shadow:0 .06em 0 var(--ink),0 .14em .3em rgba(0,0,0,.45)}
+/* cards and answers */
+.card3{background:linear-gradient(180deg,#5b2f7c,#35194a);border-color:rgba(255,255,255,.25);box-shadow:0 .4em 0 #1f0d2b,0 .8em 1.6em rgba(0,0,0,.4),inset 0 .1em 0 rgba(255,255,255,.25)}
+.card3 h3{color:var(--gold);text-shadow:0 .06em 0 var(--ink)}
+.card3 .art{box-shadow:0 0 0 .14em rgba(255,255,255,.25)}
+button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
+.ans{background:linear-gradient(180deg,#5b2f7c,#35194a);border-color:rgba(255,255,255,.22);box-shadow:0 .3em 0 #1f0d2b,inset 0 .1em 0 rgba(255,255,255,.22)}
+.ans .let,.stile .let{box-shadow:0 .1em 0 rgba(0,0,0,.4),inset 0 .08em 0 rgba(255,255,255,.55)}
+.ans .txt{font-weight:800}
+.ans.ok{background:linear-gradient(180deg,#2c9154,#17592f)}
+.stile,.mcell,.tfrow{background:linear-gradient(180deg,#5b2f7c,#35194a);box-shadow:0 .25em 0 #1f0d2b,inset 0 .1em 0 rgba(255,255,255,.2)}
+/* players */
+.pc{background:linear-gradient(180deg,rgba(74,38,104,.92),rgba(23,10,30,.9));box-shadow:0 .25em 0 rgba(0,0,0,.4),inset 0 .08em 0 rgba(255,255,255,.2)}
+.pc-av{box-shadow:0 0 0 .16em var(--c),0 0 .9em var(--c)}
+.pc-sc{color:var(--gold);text-shadow:0 .06em 0 var(--ink)}
+.pc-sc,.ph-me b,.ln-n,.dl-n,.rank b,.rx-nm b,.gpin b{font-family:var(--body);font-weight:800}
+.lb span,.rx-nm{font-weight:800}
+.rank li{background:rgba(23,10,30,.55);border-radius:.8em;padding:.2em .6em;border-left:.3em solid var(--c)}
+/* chooser */
+.ch-btns button{position:relative;overflow:hidden;background:linear-gradient(180deg,#6a3a90,#3b1d4f);border:3px solid rgba(255,255,255,.28);box-shadow:0 8px 0 #1f0d2b,0 14px 28px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.25);transition:transform .12s}
+.ch-btns button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 4s ease-in-out infinite}
+.ch-btns button:hover{transform:translateY(-3px)}
+.ch-btns button .ic{width:44px;height:44px;padding:9px;border-radius:50%;background:rgba(23,10,30,.55);color:var(--gold);margin-bottom:4px}
+.ch-btns button b{color:var(--gold);text-shadow:0 2px 0 #170a1e}
+.ch-btns button.suggest{border-color:var(--carrot);animation:suggest 1.8s ease-in-out infinite}
+@keyframes suggest{50%{box-shadow:0 8px 0 #1f0d2b,0 0 34px rgba(255,138,31,.85),inset 0 3px 0 rgba(255,255,255,.25)}}
+.ch-lang button{font-weight:800}
+.ch-tag{font-weight:800;text-shadow:0 2px 6px #170a1e}
+/* phone */
+.ph h2{text-shadow:0 2px 0 var(--ink)}
+.opt{border:2px solid rgba(255,255,255,.3);font-weight:800;background:var(--bg,#5a3274);background:linear-gradient(180deg,color-mix(in srgb,var(--bg,#7b4bb0) 78%,#fff),var(--bg,#5a3274));box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5)}
+.opt.plain{background:linear-gradient(180deg,#9462cf,#55297d)}
+.opt .let{box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+.opt.picked{outline:4px solid var(--gold);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 24px rgba(255,210,74,.7)}
+.bgrid button{background:linear-gradient(180deg,#5b2f7c,#35194a);box-shadow:0 4px 0 #1f0d2b,inset 0 2px 0 rgba(255,255,255,.2)}
+.bgrid button.on{background:linear-gradient(180deg,#a66fe0,#63318f);box-shadow:0 4px 0 #1f0d2b,0 0 18px rgba(255,138,31,.8)}
+.bgrid span{font-weight:800}
+.ph input[type=text]{border-color:rgba(255,255,255,.3);box-shadow:inset 0 3px 0 rgba(0,0,0,.4)}
+.ph input[type=text]:focus{border-color:var(--carrot);outline:0;box-shadow:0 0 0 4px rgba(255,138,31,.35)}
+.pill{background:linear-gradient(180deg,#7b4bb0,#4a2570);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.matchq{background:linear-gradient(180deg,#fffaf0,#ffe6bb);box-shadow:0 6px 0 #b9520a}
+.ph .btn{font-size:1.3em;width:100%}
+.ph .gbtns .btn{font-size:.95rem;width:auto}
+.linkbtn{font-weight:800}
 </style>
 
 <script src="js/qrcode.js"></script>

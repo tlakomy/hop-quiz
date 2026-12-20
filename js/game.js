@@ -45,6 +45,17 @@ const catOf = id => (D().cats || []).find(c => c.id === id) || { id, n: '', d: '
 const num = v => (+v || 0).toLocaleString(LG);
 const mini = b => `<img src="img/b${b}.webp" alt="">`;
 const anim = (b, state, cls) => `<img ${cls ? `class="${cls}" ` : ''}src="anim/b${b}_${state}.webp" data-fb="img/b${b}.webp" alt="${esc(bname(b))}">`;
+const ICP = {
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  pad: '<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="12" r="1.2"/>',
+  fs: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
+const chip = (act, icon, label, on) => `<button type="button" class="btn quiet chip ${on === true ? 'on' : ''}" data-act="${act}">${ic(icon)}<span>${esc(label)}</span>${on == null ? '' : '<i class="lamp"></i>'}</button>`;
 function applyStatic() {
   document.documentElement.lang = LG;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
@@ -480,18 +491,18 @@ const VIEW = {
     return `<div class="lobby">
       <div class="joincard"><div class="qr" id="qr"></div><h2>${esc(t('grab'))}</h2>
         <ol><li>${esc(t('scan'))}</li><li>${esc(t('pickBunny'))}</li></ol>
-        ${peer && st === 'on' ? `<p class="roomcode">${esc(t('orOpen', where))}<b>${esc(net.code)}</b></p>` : ''}</div>
+        ${peer && st === 'on' ? `<p class="roomcode">${esc(t('orOpen', where))}<span class="codetiles" data-code="${esc(net.code)}">${[...net.code].map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</span></p>` : ''}</div>
       <div class="lobby-side">
         <p class="note">${esc(note)}</p>
-        <button type="button" class="btn go" data-act="start" ${TV.P.size ? '' : 'disabled'}>${esc(t('start'))}</button>
-        <div class="tvbtns">
-          <button type="button" class="btn quiet" data-act="lang">${esc(t('langBtn'))}</button>
-          <button type="button" class="btn quiet" data-act="len">${esc(t('lenBtn', t('len_' + (G.len || 'l'))))}</button>
-          <button type="button" class="btn quiet" data-act="sound">${esc(TV.sound ? t('soundOn') : t('soundOff'))}</button>
-          <button type="button" class="btn quiet" data-act="voice">${esc(TV.voice ? t('voiceOn') : t('voiceOff'))}</button>
-          <button type="button" class="btn quiet" data-act="solo">${esc(TV.P.has('local') ? t('soloOff') : t('soloOn'))}</button>
-          <button type="button" class="btn quiet" data-act="fs">${esc(t('fs'))}</button>
-        </div>
+        <button type="button" class="btn go" data-act="start" ${TV.P.size ? '' : 'disabled'}>${ic('play')}<span>${esc(TV.P.size ? t('start') : t('waitPlayers'))}</span></button>
+      </div>
+      <div class="tvbtns">
+          ${chip('lang', 'globe', t('langBtn'))}
+          ${chip('len', 'clock', t('lenBtn', t('len_' + (G.len || 'l'))))}
+          ${chip('sound', 'sound', TV.sound ? t('soundOn') : t('soundOff'), TV.sound)}
+          ${chip('voice', 'mic', TV.voice ? t('voiceOn') : t('voiceOff'), TV.voice)}
+          ${chip('solo', 'pad', TV.P.has('local') ? t('soloOff') : t('soloOn'), TV.P.has('local'))}
+          ${chip('fs', 'fs', t('fs'))}
       </div></div>`;
   },
   intro() { return ''; },
