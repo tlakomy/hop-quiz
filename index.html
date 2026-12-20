@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tv-body{display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:1.5em;padding:.5em 2em 0;min-height:0}
 .tv-host{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0}
 .tv{--hh:17em}
-.tv-host img{height:calc(var(--hh)*1.37);margin-top:calc(var(--hh)*-.34);width:auto;max-width:none;filter:drop-shadow(0 .6em .8em rgba(0,0,0,.5))}
+.tv-host img{height:calc(var(--hh)*1.37);margin-top:calc(var(--hh)*-.34);width:auto;max-width:none;background:radial-gradient(ellipse 34% 4% at 50% 95%,rgba(0,0,0,.45),transparent 75%)}
 .tv-host img.fb{height:var(--hh);margin-top:0}
 .bubble{background:var(--cream);color:var(--ink);border-radius:1.1em;padding:.7em .9em;font-size:1.05em;font-weight:700;position:relative;margin-bottom:.9em;text-wrap:balance}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-.6em;margin-left:-.6em;border:.65em solid transparent;border-top-color:var(--cream);border-bottom:0}
@@ -236,7 +236,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .pc-hit img{height:2.2em;width:auto;margin-right:-.5em}
 .lb,.rx{display:grid;justify-items:center;gap:.2em;min-width:6em}
 .lb{animation:hopin .5s cubic-bezier(.3,1.6,.5,1) both}
-.lb img,.rx img{height:11.8em;margin-top:-3.2em;width:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 .5em .6em rgba(0,0,0,.5))}
+.lb img,.rx img{height:11.8em;margin-top:-3.2em;width:auto;max-width:none;pointer-events:none;background:radial-gradient(ellipse 34% 4% at 50% 95%,rgba(0,0,0,.45),transparent 75%)}
 .lb img.fb,.rx img.fb{height:8.6em;margin-top:0}
 .rx.away{opacity:.5}
 .lb span,.rx-nm{font-weight:700;font-size:1.05em;background:rgba(23,10,30,.82);border-radius:1em;padding:.1em .7em;border-bottom:.2em solid var(--c);white-space:nowrap}
@@ -297,7 +297,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ph h2{font-size:2rem;color:var(--cream)}
 .ph .lead{font-size:1.08rem}
 .ph .center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
-.ph .hero{height:min(38vh,300px);width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.ph .hero{height:min(38vh,300px);width:auto;background:radial-gradient(ellipse 34% 4% at 50% 95%,rgba(0,0,0,.45),transparent 75%)}
 .ph .hero.small{height:min(27vh,210px)}
 .ph label{font-weight:700}
 .ph input[type=text]{width:100%;font:inherit;font-size:1.3rem;font-weight:700;padding:12px 14px;border-radius:14px;border:3px solid var(--plum-2);background:var(--ink);color:var(--cream)}
@@ -353,13 +353,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 
 <!-- ============ Effects, new mini-games ============ -->
 <style>
-.beams{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;opacity:.45;transition:opacity .8s}
-.beams i{position:absolute;top:-20%;width:26em;height:150%;background:linear-gradient(180deg,rgba(255,220,150,.5),transparent 75%);transform-origin:50% 0;filter:blur(1.2em);animation:sweep 9s ease-in-out infinite alternate}
+.beams{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.35;transition:opacity .8s}
+.beams i{position:absolute;top:-20%;width:26em;height:150%;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,220,150,.42),transparent 72%);transform-origin:50% 0;will-change:transform;animation:sweep 9s ease-in-out infinite alternate}
 .beams i:nth-child(1){left:6%;--a:-24deg;--b:16deg}
-.beams i:nth-child(2){right:6%;--a:24deg;--b:-16deg;animation-duration:11s;background:linear-gradient(180deg,rgba(255,143,192,.45),transparent 75%)}
-.beams i:nth-child(3){left:42%;--a:-10deg;--b:12deg;animation-duration:13s;background:linear-gradient(180deg,rgba(95,214,204,.4),transparent 75%)}
+.beams i:nth-child(2){right:6%;--a:24deg;--b:-16deg;animation-duration:11s;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,143,192,.38),transparent 72%)}
+.beams i:nth-child(3){left:42%;--a:-10deg;--b:12deg;animation-duration:13s;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(95,214,204,.34),transparent 72%)}
 @keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
-.tv[data-ph=lobby] .beams,.tv[data-ph=title] .beams,.tv[data-ph=cat] .beams,.tv[data-ph=reveal] .beams,.tv[data-ph=end] .beams,.tv[data-ph=dash] .beams{opacity:.9}
+.tv[data-ph=lobby] .beams,.tv[data-ph=title] .beams,.tv[data-ph=cat] .beams,.tv[data-ph=reveal] .beams,.tv[data-ph=end] .beams,.tv[data-ph=dash] .beams{opacity:.7}
 .tv[data-ph=dash] .beams i{animation-duration:2.2s}
 .flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
 .flash.go{animation:flash .8s ease-out}
@@ -383,7 +383,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes winpulse{50%{transform:scale(1.035)}}
 .titlecard,.catpick{position:relative;z-index:0}
 .rays{position:absolute;left:30%;top:50%;width:80em;height:80em;margin:-40em 0 0 -40em;border-radius:50%;z-index:-1;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(255,138,31,.2) 0 9deg,transparent 9deg 18deg);animation:spin 40s linear infinite;
+  background:repeating-conic-gradient(from 0deg,rgba(255,138,31,.2) 0 9deg,transparent 9deg 18deg);animation:spin 40s linear infinite;will-change:transform;
   -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 62%);mask-image:radial-gradient(circle,#000 12%,transparent 62%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .catpick{display:grid;grid-template-columns:22em minmax(0,1fr);gap:2.2em;align-items:center}
@@ -492,7 +492,7 @@ h1,h2,h3{letter-spacing:.01em}
   background:linear-gradient(180deg,#ffcf6b 0%,#ff9a2e 48%,#f2680c 100%);text-shadow:0 .05em 0 rgba(255,255,255,.45);
   box-shadow:0 .3em 0 #a84300,0 .6em 1.2em rgba(255,138,31,.4),inset 0 .12em 0 rgba(255,255,255,.65),inset 0 -.14em 0 rgba(120,40,0,.18);transition:transform .08s,box-shadow .08s,filter .15s}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite}
-@keyframes shine{0%,62%{left:-60%}100%{left:135%}}
+@keyframes shine{0%,62%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(520%) skewX(-20deg)}}
 .btn:hover{filter:brightness(1.07)}
 .btn:active{transform:translateY(.22em);box-shadow:0 .08em 0 #a84300,0 .2em .5em rgba(255,138,31,.4),inset 0 .12em 0 rgba(255,255,255,.65)}
 .btn[disabled]{opacity:.75;filter:grayscale(.75) brightness(.8);cursor:default}
@@ -504,14 +504,15 @@ h1,h2,h3{letter-spacing:.01em}
 .btn.go{animation:gopulse 1.5s ease-in-out infinite}
 .btn.go[disabled]{animation:none}
 .btn.go .ic{fill:currentColor;stroke:none}
-@keyframes gopulse{50%{transform:scale(1.05);box-shadow:0 .3em 0 #a84300,0 0 2.4em rgba(255,190,80,.95),inset 0 .12em 0 rgba(255,255,255,.65)}}
+@keyframes gopulse{50%{transform:scale(1.05)}}
 /* lobby */
-.joincard{background:linear-gradient(180deg,#fffaf0,#ffe6bb);border:.22em solid #fff;transform:rotate(-1.2deg);animation:cardglow 5s linear infinite}
+.joincard{background:linear-gradient(180deg,#fffaf0,#ffe6bb);border:.22em solid #fff;transform:rotate(-1.2deg);box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(255,138,31,.75)}
 @keyframes cardglow{0%,100%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(255,138,31,.75)}33%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(255,143,192,.8)}66%{box-shadow:0 .5em 0 #b9520a,0 0 2.2em rgba(95,214,204,.8)}}
 .joincard h2{font-size:2.1em;background:linear-gradient(180deg,#ff9a2e,#d2440a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .joincard ol{font-weight:800}
-.qr{padding:.35em;background:#fff;border-radius:.9em;animation:qrpulse 1.8s ease-in-out infinite}
-@keyframes qrpulse{0%,100%{box-shadow:0 0 0 .2em var(--carrot)}50%{box-shadow:0 0 0 .2em var(--carrot),0 0 0 .75em rgba(255,138,31,.22)}}
+.qr{position:relative;padding:.35em;background:#fff;border-radius:.9em;box-shadow:0 0 0 .2em var(--carrot)}
+.qr::after{content:"";position:absolute;inset:-.75em;border-radius:1.3em;border:.55em solid rgba(255,138,31,.25);pointer-events:none;animation:qrpulse 1.8s ease-in-out infinite}
+@keyframes qrpulse{0%,100%{opacity:0;transform:scale(.96)}50%{opacity:1;transform:none}}
 .roomcode{font-weight:800}
 .codetiles{display:flex;gap:.3em;margin-top:.3em}
 .roomcode .codetiles b{display:grid;place-items:center;width:1.3em;height:1.45em;font-size:2.5em;letter-spacing:0;line-height:1;border-radius:.2em;color:var(--gold);
@@ -565,7 +566,7 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .ch-btns button .ic{width:44px;height:44px;padding:9px;border-radius:50%;background:rgba(23,10,30,.55);color:var(--gold);margin-bottom:4px}
 .ch-btns button b{color:var(--gold);text-shadow:0 2px 0 #170a1e}
 .ch-btns button.suggest{border-color:var(--carrot);animation:suggest 1.8s ease-in-out infinite}
-@keyframes suggest{50%{box-shadow:0 8px 0 #1f0d2b,0 0 34px rgba(255,138,31,.85),inset 0 3px 0 rgba(255,255,255,.25)}}
+@keyframes suggest{50%{transform:scale(1.03)}}
 .ch-lang button{font-weight:800}
 .ch-tag{font-weight:800;text-shadow:0 2px 6px #170a1e}
 /* phone */
@@ -607,17 +608,20 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .winsay{min-height:1.5em;font-weight:800;font-size:1.3em;color:var(--cream);text-align:center;text-shadow:0 .08em .2em var(--ink)}
 .winsay.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 .winsay:not(:empty)::before{content:"\201E"}.winsay:not(:empty)::after{content:"\201D"}
-.snow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;
-  background-image:radial-gradient(circle at 20% 30%,#fff 0 .22em,transparent .25em),radial-gradient(circle at 70% 60%,#fff 0 .16em,transparent .19em),radial-gradient(circle at 40% 80%,rgba(255,255,255,.85) 0 .11em,transparent .14em),radial-gradient(circle at 85% 15%,rgba(255,255,255,.8) 0 .13em,transparent .16em);
-  background-size:14em 14em,10em 10em,7em 7em,11em 11em;animation:snow 11s linear infinite}
-@keyframes snow{to{background-position:2em 14em,-3em 10em,1em 7em,-2em 11em}}
-.tv.xmas .snow,.ph.xmas .snow{opacity:.75}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none;opacity:.8}
+.snow::before{content:"";position:absolute;left:0;right:0;bottom:0;top:-512px;background:url(img/snow.webp) 0 0/512px 512px repeat;will-change:transform;animation:snowfall 18s linear infinite}
+@keyframes snowfall{to{transform:translate3d(0,512px,0)}}
+.tv.xmas .snow,.ph.xmas .snow{display:block}
 .ph{position:relative}
 .ph .snow{position:fixed;font-size:16px;z-index:0}
 .ph-top,.ph-main{position:relative;z-index:1}
 .tv.xmas .tv-round{border-color:#ff5f6d}
-.tv.xmas .joincard{animation-name:cardglowx}
+.tv.xmas .joincard{box-shadow:0 .5em 0 #9c1f2e,0 0 2.2em rgba(255,95,109,.8)}
 @keyframes cardglowx{0%,100%{box-shadow:0 .5em 0 #9c1f2e,0 0 2.2em rgba(255,95,109,.8)}50%{box-shadow:0 .5em 0 #1d6b3a,0 0 2.2em rgba(87,227,137,.8)}}
+.lowfx *,.lowfx *::before,.lowfx *::after{animation-iteration-count:1!important}
+.lowfx .beams{display:none}
+.lowfx .snow::before{animation:none;will-change:auto}
+.lowfx .rays{animation:none}
 </style>
 
 <script src="js/qrcode.js"></script>

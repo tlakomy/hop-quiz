@@ -23,6 +23,7 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - The finale: a climb up the Carrot Hill, with a head start bought by your points
 - Special awards before the winner is crowned (fastest paw, chief saboteur and more)
 - Christmas mode: a festive category, pictures and mini-games, with snow and its own music
+- Light effects: on a slow screen (many TVs) looping decorations stop by themselves after a few seconds. Add `?fx=lite` or `?fx=full` to the address to choose by hand; the choice is remembered on that device
 - Every bunny has its own voice
 
 ## What's inside

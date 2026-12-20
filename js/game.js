@@ -43,6 +43,34 @@ const isPerm = c => Array.isArray(c) && c.length === 4 && new Set(c).size === 4 
 const isBits = c => Array.isArray(c) && c.length === 6 && c.every(x => x === 0 || x === 1);
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+/* Light effects for weak screens (many TVs): if the page keeps drawing under
+   24 frames a second, looping decorations stop and confetti gets lighter.
+   The choice is remembered on that device; ?fx=full or ?fx=lite overrides it. */
+const FXQ = (() => {
+  const root = document.documentElement, key = 'hopquiz.fx', want = new URLSearchParams(location.search).get('fx');
+  const get = () => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  const set = v => { try { localStorage.setItem(key, v); } catch (e) {} };
+  if (want === 'full' || want === 'lite') set(want);
+  const q = { lite: get() === 'lite' };
+  root.classList.toggle('lowfx', q.lite);
+  if (want !== 'full' && !q.lite && !still) {
+    let n = 0, t0 = 0, prev = 0, slow = 0;
+    const tick = t => {
+      if (q.lite) return;
+      if (!t0 || t - prev > 1000 || document.hidden) { t0 = t; n = 0; }
+      prev = t; n++;
+      if (t - t0 >= 3000) {
+        const fps = n * 1000 / (t - t0); t0 = t; n = 0;
+        slow = fps < 24 ? slow + 1 : 0;
+        if (slow >= 2) { q.lite = true; root.classList.add('lowfx'); set('lite'); return; }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  return q;
+})();
+
 /* Language: the TV chooses it and phones follow the TV. */
 let LG = store.get('hopquiz.lg'); if (LG !== 'en' && LG !== 'pl') LG = /^pl/i.test(navigator.language || '') ? 'pl' : 'en';
 const t = (k, ...a) => { const d = L[LG] || L.en, s = k in d ? d[k] : L.en[k]; return typeof s === 'function' ? s(...a) : s == null ? k : s; };
@@ -167,13 +195,13 @@ const FX = { bits: [], on: false };
 const FXC = ['#ff8a1f', '#7ddc5c', '#ff8fc0', '#5fd6cc', '#ffd24a', '#fff2da'];
 function fxSize() { const cv = $('#confetti'); if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) { cv.width = cv.clientWidth; cv.height = cv.clientHeight; } return cv; }
 function burst(x, y, n, power) {
-  if (still) return; const cv = fxSize(), W = cv.width, H = cv.height, pw = (power || 1) * H / 60;
+  if (still) return; if (FXQ.lite) n = Math.ceil(n / 3); const cv = fxSize(), W = cv.width, H = cv.height, pw = (power || 1) * H / 60;
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = pw * (.35 + Math.random());
     FX.bits.push({ x: x * W, y: y * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v - pw * .7, w: H / 110 * (1 + Math.random()), r: Math.random() * 6, vr: (Math.random() - .5) * .5, c: pick(FXC), life: 90 + Math.random() * 50 }); }
   fxRun();
 }
 function rain(n) {
-  if (still) return; const cv = fxSize(), W = cv.width, H = cv.height;
+  if (still) return; if (FXQ.lite) n = Math.ceil(n / 3); const cv = fxSize(), W = cv.width, H = cv.height;
   for (let i = 0; i < n; i++) FX.bits.push({ x: Math.random() * W, y: -Math.random() * H * 1.4, vx: (Math.random() - .5) * 2, vy: H / 260 * (1 + Math.random() * 1.6), w: H / 100 * (1 + Math.random()), r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: pick(FXC), life: 520, fall: true });
   fxRun();
 }
