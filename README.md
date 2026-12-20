@@ -21,6 +21,9 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - Picture rounds: name what comes into focus
 - Five mini-games: put in order, match the pairs, true or false, closest guess, and a tapping race
 - Twelve categories in each language
+- Each category has its own background tune
+- Six tricks (goo, ice, nibbles, carousel, lights out, topsy-turvy); every player is dealt three of them each round
+- Sound is on by default; it starts with the first click or key press where the browser demands one
 - The finale: a 20-step climb up the Carrot Hill. The points leader starts halfway up and everyone else in proportion, so the main game decides most of it; a right answer climbs 2 steps, the fastest right answer 3
 - Sound is mixed in one Web Audio output, because many TV browsers play only one audio element at a time
 - Every reload of the TV page gets a new room code, unless a game in progress is being resumed

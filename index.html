@@ -141,6 +141,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card3 p{font-size:1.1em;opacity:.9}
 .card3.trick img{height:4.6em;width:auto;justify-self:center}
 .card3.trick{padding:1.2em}
+.cards3.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:.8em}
+.cards3.six .card3.trick{padding:.8em .3em;text-align:center}
+.cards3.six .card3{justify-items:center}
+.cards3.six .card3 h3{font-size:.8em}
+.cards3.six .card3 p{font-size:.78em}
+.cards3.six .card3.trick img{height:4em}
 .dots{display:flex;gap:.3em;min-height:1.2em}
 .dots i{width:1.1em;height:1.1em;border-radius:50%;background:var(--carrot)}
 .titlecard{display:grid;gap:.4em;justify-items:start}
@@ -334,6 +340,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ice img{height:96px;width:auto;pointer-events:none}
 .ice{--ice:1;opacity:calc(.6 + var(--ice)*.4)}
 .ice.hit{animation:icehit .14s ease-out}
+.icewrap.flip .stack{transform:rotate(180deg)}
+.icewrap.dark{touch-action:none}
+.darkness{position:absolute;inset:-8px;z-index:4;border-radius:20px;pointer-events:none;background:radial-gradient(circle at var(--x,-999px) var(--y,-999px),transparent 0 54px,#0c0512 88px)}
+.stack.hit .opt{animation:spinhit .32s ease-out}
+@keyframes spinhit{40%{transform:scale(.9) rotate(-3deg)}}
 @keyframes icehit{40%{transform:scale(.96) rotate(-1.2deg)}}
 .result{font-size:2.6rem}
 .result.yes{color:var(--good)}.result.no{color:var(--bad)}
