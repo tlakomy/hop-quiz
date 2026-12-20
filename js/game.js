@@ -691,7 +691,7 @@ const VIEW = {
         ${peer && st === 'on' ? `<p class="roomcode">${esc(t('orOpen', where))}<span class="codetiles" data-code="${esc(net.code)}">${[...net.code].map((c, i) => `<b style="--i:${i}">${esc(c)}</b>`).join('')}</span></p>` : ''}</div>
       <div class="lobby-side">
         <p class="note">${esc(note)}</p>
-        <button type="button" class="btn go" data-act="start" ${TV.P.size ? '' : 'disabled'}>${ic('play')}<span>${esc(TV.P.size ? t('start') : t('waitPlayers'))}</span></button>
+        <button type="button" class="btn go" data-act="start" style="--n:${(TV.P.size ? t('start') : t('waitPlayers')).length}" ${TV.P.size ? '' : 'disabled'}>${ic('play')}<span>${esc(TV.P.size ? t('start') : t('waitPlayers'))}</span></button>
       </div>
       <div class="tvbtns">
           ${chip('lang', 'globe', t('langBtn'))}

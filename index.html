@@ -6,6 +6,20 @@
 <title>Carrot Clash</title>
 <meta name="claude:search" content="Carrot Clash is a party trivia game with animated bunny characters, in English and Polish, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks one of twelve bunnies, votes on categories, plays tricks on rivals, answers picture rounds and plays five mini-games: ordering, matching, true or false, closest guess and a tapping race. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
 <meta name="description" content="Carrot Clash: a bunny quiz night for the big screen. The TV runs the show and every phone is a buzzer.">
+<link rel="canonical" href="https://carrotclash.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Carrot Clash">
+<meta property="og:title" content="Carrot Clash: the party quiz for your TV">
+<meta property="og:description" content="Your TV runs the show, your phones are the buzzers. 12 bunnies, 6 dirty tricks, hundreds of questions. Free, no app, no account.">
+<meta property="og:url" content="https://carrotclash.com/">
+<meta property="og:image" content="https://carrotclash.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Carrot Clash logo above eight costumed bunny contestants on a game-show stage.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Carrot Clash: the party quiz for your TV">
+<meta name="twitter:description" content="Your TV runs the show, your phones are the buzzers. 12 bunnies, 6 dirty tricks, hundreds of questions. Free, no app, no account.">
+<meta name="twitter:image" content="https://carrotclash.com/img/share.jpg">
 <link rel="icon" href="img/trophy.webp">
 <link rel="preload" href="fonts/titan-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -545,7 +559,8 @@ h1,h2,h3{letter-spacing:.01em}
 .lobby-side .note{background:rgba(23,10,30,.62);border-radius:1em;padding:.6em .9em;border-left:.3em solid var(--leaf)}
 .lobby{grid-template-columns:auto minmax(0,1fr);gap:1.3em 2.2em}
 .lobby-side{align-content:center;justify-items:start;gap:.9em}
-.lobby-side .go{font-size:1.75em;padding:.5em .9em;white-space:nowrap;max-width:100%}
+.lobby-side{container-type:inline-size}
+.lobby-side .go{font-size:min(1.75em,calc(100cqw / (var(--n,14) * .62 + 3.6)));padding:.5em .9em;white-space:nowrap;max-width:100%}
 .tvbtns{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em .9em;max-width:none}
 @media (max-aspect-ratio:1/1){.tvbtns{grid-template-columns:1fr 1fr;width:100%}.lobby-side{justify-items:center}}
 .tvbtns .btn.chip{justify-content:flex-start;text-align:left;font-size:.95em;padding:.42em .7em .42em .45em;border-radius:1em;border:.1em solid rgba(255,255,255,.22);overflow:hidden}
