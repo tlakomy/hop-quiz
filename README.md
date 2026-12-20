@@ -21,9 +21,9 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 
 - Quiz rounds: vote on a category, play a trick on a rival, answer fast
 - Picture rounds: a blurred, zoomed-in picture sharpens while the clock runs (52 pictures in each language)
-- Five mini-games: put in order, match the pairs, true or false, closest guess, and a tapping race, with about 35 to 40 sets each for ordering and guessing and 20 to 30 for pairs and true or false
+- Six mini-games: put in order, match the pairs, true or false, closest guess, a tapping race and Top five (eight names on the phone, pick the five that really are in the top five; 200 points a hit and a bonus for all five), with about 35 to 40 sets each for ordering and guessing and 20 to 30 for pairs and true or false
 - The TV browser remembers what has already been played, so questions and sets do not come back until the whole deck has been used
-- Twelve categories in each language
+- Sixteen categories in each language, including video games, the 1990s, the 2000s and the human body
 - Each category has its own background tune
 - Six tricks (goo, ice, nibbles, carousel, lights out, topsy-turvy); every player is dealt three of them each round. Goo covers all four answers in one layer; the victim wipes it off with a finger and the answers unlock when 90% is clean and the finger has lifted
 - Sound is on by default; it starts with the first click or key press where the browser demands one
@@ -47,6 +47,8 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - `js/xmas.js` - Christmas mode content in both languages
 - `js/cats2.js` - four more categories (music, sport, technology, myths) in both languages
 - `js/extras3.js` - more picture rounds and mini-game sets in both languages
+- `js/cats3.js` - four more categories (video games, the 1990s, the 2000s, the human body) in both languages
+- `js/top5.js` - sets for the Top five mini-game in both languages
 - `js/bunnyvoice.js` - what each bunny says; recordings in `audio/bv/`
 - `fonts/` - Titan One and Nunito (SIL Open Font License)
 - `js/voice.js`, `js/voice_pl.js` - the host's lines; each has a recording in `audio/vo/` or `audio/vo_pl/`
@@ -58,4 +60,5 @@ It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pa
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.2 - Top five mini-game; four new categories (video games, the 1990s, the 2000s, the human body), each with its own card and tune
 - 1.1 - length by the clock, longer and closer finale, goo you wipe off, pictures that sharpen on TVs, winner dance from the first second, more pictures and mini-game sets

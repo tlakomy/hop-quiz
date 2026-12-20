@@ -13,25 +13,25 @@ const XM = window.HOP_XMAS || {}, BV = window.HOP_BV || {};
 const xsrc = X => X ? { xmas: X.qs, pic: X.pics, sort: X.sorts, match: X.match, tf: X.tf, guess: X.guess } : {};
 const DATA = {
   en: { cats: window.HOP_CATS, bun: BUN_EN, vo: window.HOP_VO || {}, dir: 'audio/vo/', x: XM.en, xs: xsrc(XM.en), bv: BV.en || [],
-    src: Object.assign({}, window.HOP_QS, { pic: window.HOP_PICS, sort: window.HOP_SORTS, match: window.HOP_MATCH, tf: window.HOP_TF, guess: window.HOP_GUESS }) },
+    src: Object.assign({}, window.HOP_QS, { pic: window.HOP_PICS, sort: window.HOP_SORTS, match: window.HOP_MATCH, tf: window.HOP_TF, guess: window.HOP_GUESS, top: window.HOP_TOP || [] }) },
   pl: { cats: PLD.cats, bun: PLD.bun, vo: window.HOP_VO_PL || {}, dir: 'audio/vo_pl/', x: XM.pl, xs: xsrc(XM.pl), bv: BV.pl || [],
-    src: Object.assign({}, PLD.qs, { pic: PLD.pics, sort: PLD.sorts, match: PLD.match, tf: PLD.tf, guess: PLD.guess }) }
+    src: Object.assign({}, PLD.qs, { pic: PLD.pics, sort: PLD.sorts, match: PLD.match, tf: PLD.tf, guess: PLD.guess, top: PLD.top || [] }) }
 };
 const POW = [{ k: 'm', img: 'mush' }, { k: 'f', img: 'frost' }, { k: 'n', img: 'nibble' }, { k: 's', img: 'spin' }, { k: 'd', img: 'torch' }, { k: 'u', img: 'flip' }];
-const MINIS = ['sort', 'match', 'tf', 'guess', 'dash'];
-const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess: 'guesst', dash: 'dasht' };
+const MINIS = ['sort', 'match', 'tf', 'guess', 'dash', 'top'];
+const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess: 'guesst', dash: 'dasht', top: 'topt' };
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.1';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.2';
 /* Seconds for each decision. */
-const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, reveal: 8.5, climb: 17 };
+const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, reveal: 8.5, climb: 17 };
 const TOP = 40, HEAD = 16, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 18, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
-const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash'];
+const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash', 'top'];
 /* Looping music beds and their volumes. */
 const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .6, gala: .4 };
 /* Every category has its own tune, played from the moment it is chosen until the answer is revealed. */
-for (const c of ['hole', 'patch', 'hist', 'wild', 'star', 'globe', 'screen', 'odd', 'music', 'sport', 'tech', 'myth']) MUS['c_' + c] = .38;
+for (const c of ['hole', 'patch', 'hist', 'wild', 'star', 'globe', 'screen', 'odd', 'music', 'sport', 'tech', 'myth', 'games', 'y90', 'y00', 'body']) MUS['c_' + c] = .38;
 /* Special awards: [name, player statistic, smallest value that earns it]. */
 const AWARDS = [['fast', 'fastN', 1], ['brain', 'okN', 1], ['sab', 'pwN', 1], ['streak', 'maxStr', 3], ['mini', 'miniPts', 1], ['victim', 'hitN', 1], ['slow', 'slowN', 2]];
 const STATS = { okN: 0, fastN: 0, pwN: 0, hitN: 0, maxStr: 0, miniPts: 0, slowN: 0 };
@@ -108,6 +108,9 @@ function applyStatic() {
 function points(right, ms, durMs) { return right ? 500 + Math.round(500 * (1 - clamp(ms / durMs, 0, 1))) : 0; }
 function miniPoints(k, ms, durMs) { return 250 * k + (k === 4 ? Math.round(250 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
 function tfPoints(k, ms, durMs) { return 150 * k + (k === 6 ? Math.round(100 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
+/* Top five: any five picks out of eight contain at least two hits, so every hit still counts the same. */
+function topPoints(k, ms, durMs) { return 200 * k + (k === 5 ? Math.round(200 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
+function isPick5(c) { return Array.isArray(c) && c.length === 5 && c.every(i => Number.isInteger(i) && i >= 0 && i < 8) && new Set(c).size === 5; }
 function rankPoints(rank, table, rest) { return rank <= table.length ? table[rank - 1] : rest; }
 function streakBonus(n) { return n >= 2 ? Math.min(250, 50 * (n - 1)) : 0; }
 /* The finale: the points leader starts on step HEAD of TOP, everyone else in proportion to their points.
@@ -404,7 +407,7 @@ function draw(c) {
   }
   const key = LG + c; if (!left(c)) TV.deck[key] = shuffle(pool(c).map((_, i) => i)); const it = pool(c)[TV.deck[key].pop()]; deckSave(); return it;
 }
-function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'ans', 'fast', 'gold']) delete G[k]; }
+function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'rnk', 'ans', 'fast', 'gold']) delete G[k]; }
 function resetScores() { for (const p of TV.P.values()) Object.assign(p, { s: 0, st: 0, ov: 0, tw: 0, d: 0, hit: '', ch: null, str: 0, k: 0, rk: 0 }, STATS); delete TV.G.aw; TV.say = null; }
 
 function tvStart() {
@@ -520,6 +523,10 @@ function tvMini() {
     const q = draw('guess');
     G.mg = { t: q[0], lo: q[2], hi: q[3], step: q[4], u: q[5] || '' };
     TV.cur = { ans: q[1] };
+  } else if (kind === 'top') {
+    const set = draw('top'), all = set[1].map((x, i) => [x[0], x[1], i + 1]).concat(set[2].map(x => [x[0], x[1], 0])), order = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+    G.mg = { t: set[0], it: order.map(i => all[i][0]) };
+    TV.cur = { rnk: order.map(i => all[i][2]), det: order.map(i => all[i][1]) };
   } else { G.mg = { goal: DASH_GOAL }; TV.cur = {}; }
   tvPhase(kind, SEC[kind]); music(kind === 'dash' ? 'dash' : 'mini');
   if (kind === 'dash') { const n = G.n; setTimeout(() => { if (TV.G.n === n) host('go'); }, DASH_WAIT - 300); } else host('mini');
@@ -541,6 +548,10 @@ function tvEndMini() {
     got.forEach((p, i) => { const same = i > 0 && Math.abs(got[i - 1].ch - cur.ans) === Math.abs(p.ch - cur.ans);
       p.rk = same ? got[i - 1].rk : i + 1; p.d = rankPoints(p.rk, [1000, 750, 550, 400], 300); any = any || p.ch === cur.ans; });
     G.ans = cur.ans;
+  } else if (kind === 'top') {
+    for (const p of ps) { let k = 0; const ok = isPick5(p.ch); if (ok) for (const i of p.ch) if (cur.rnk[i]) k++;
+      p.k = k; p.d = ok ? topPoints(k, p.ms, durMs) : 0; any = any || k === 5; }
+    G.rnk = cur.rnk; G.det = cur.det;
   } else {
     const fin = ps.filter(p => p.k >= DASH_GOAL).sort((a, b) => a.ms - b.ms);
     for (const p of ps) { p.rk = 0; p.d = Math.round(400 * clamp(p.k / DASH_GOAL, 0, 1)); }
@@ -551,8 +562,8 @@ function tvEndMini() {
   const top = ps.slice().sort((a, b) => b.d - a.d)[0], who = top && top.d ? top : pick(ps);
   TV.say = who ? { id: who.id, text: bsay(who.b, top && top.d ? pick(['c1', 'c2']) : pick(['s1', 's2'])) } : null;
   music(bed()); sfx(any ? 'correct' : 'drumroll');
-  tvPhase('reveal', kind === 'guess' ? 11 : kind === 'dash' ? 8.5 : 10.5);
-  later(1500, () => host(kind === 'guess' ? 'guessr' : kind === 'dash' ? 'dashr' : any ? 'perf' : 'mrev'));
+  tvPhase('reveal', kind === 'guess' ? 11 : kind === 'dash' ? 8.5 : kind === 'top' ? 12.5 : 10.5);
+  later(1500, () => host(kind === 'guess' ? 'guessr' : kind === 'dash' ? 'dashr' : kind === 'top' ? 'topr' : any ? 'perf' : 'mrev'));
   if (any) { flash('g'); burst(.55, .4, 90, 1.3); }
 }
 function tvAfterReveal() {
@@ -630,6 +641,7 @@ function tvAct(p, a) {
   if (a.k === 'ans' && G.ph === 'ask' && [0, 1, 2, 3].includes(c)) { p.ch = c; return lock(); }
   if ((a.k === 'sort' || a.k === 'match') && G.ph === a.k && isPerm(c)) { p.ch = c.slice(); return lock(); }
   if (a.k === 'tf' && G.ph === 'tf' && isBits(c)) { p.ch = c.slice(); return lock(); }
+  if (a.k === 'top' && G.ph === 'top' && isPick5(c)) { p.ch = c.slice(); return lock(); }
   if (a.k === 'guess' && G.ph === 'guess' && typeof c === 'number' && isFinite(c)) { p.ch = clamp(c, G.mg.lo, G.mg.hi); return lock(); }
   if (a.k === 'dash' && G.ph === 'dash' && Number.isInteger(c)) {
     const el = Date.now() - TV.t0 - (DASH_WAIT - 600), cap = el <= 0 ? 0 : Math.floor(el / 1000 * 18) + 3;
@@ -752,7 +764,7 @@ const VIEW = {
       <div class="cards3 six">${POW.map(w => `<div class="card3 trick"><img src="img/${w.img}.webp" alt=""><h3>${esc(t('pw_' + w.k))}</h3><p>${esc(t('pwd_' + w.k))}</p></div>`).join('')}</div>`;
   },
   read(G) { return qView(G); }, ask(G) { return qView(G); },
-  sort(G) { return miniView(G); }, match(G) { return miniView(G); }, tf(G) { return miniView(G); }, guess(G) { return miniView(G); }, dash(G) { return miniView(G); },
+  sort(G) { return miniView(G); }, match(G) { return miniView(G); }, tf(G) { return miniView(G); }, guess(G) { return miniView(G); }, dash(G) { return miniView(G); }, top(G) { return miniView(G); },
   reveal(G) { return G.mg ? miniView(G) : qView(G); },
   climb() { return `<h2 class="big">${esc(t('hill'))}</h2><p class="sub">${esc(t('hillSub'))}</p>${lanes()}`; },
   gala(G) {
@@ -821,6 +833,12 @@ function miniView(G) {
     const rows = m.st.map((s, i) => `<div class="tfrow ${done ? (G.sol[i] ? 'yes' : 'no') : ''}" style="animation-delay:${done ? .55 * i : .08 * i}s"><span class="let">${i + 1}</span><span class="txt">${esc(s)}</span>${done ? `<b class="tfv">${esc(G.sol[i] ? t('true') : t('false'))}</b>` : ''}</div>`).join('');
     return `<div class="q tfq">${head}<h2 class="qtext">${esc(m.t)}</h2><div class="tflist">${rows}</div>${done ? '' : locked}</div>`;
   }
+  if (kind === 'top') {
+    const idx = m.it.map((_, i) => i); if (done) idx.sort((a, b) => (G.rnk[a] || 9) - (G.rnk[b] || 9));
+    const tiles = idx.map((i, n) => { const r = done ? G.rnk[i] : 0;
+      return `<div class="toptile ${done ? (r ? 'in' : 'out') : ''}" style="animation-delay:${done ? (r ? .55 * (r - 1) : 3.1) : .06 * n}s"><span class="let">${done ? (r || '\u2715') : 'ABCDEFGH'[i]}</span><b>${esc(m.it[i])}</b>${done ? `<small>${esc(G.det[i])}</small>` : ''}</div>`; }).join('');
+    return `<div class="q topq">${head}<h2 class="qtext">${esc(m.t)}</h2><div class="topgrid">${tiles}</div>${done ? '' : locked}</div>`;
+  }
   if (kind === 'guess') {
     if (!done) return `<div class="q guessq">${head}<h2 class="qtext">${esc(m.t)}</h2><div class="gbig">?</div>${locked}</div>`;
     const got = tvPlayers().filter(p => typeof p.ch === 'number'), vals = got.map(p => p.ch).concat(G.ans);
@@ -850,6 +868,7 @@ function tvStrip() {
       const k = G.kind; let label;
       if (k === 'sort' || k === 'match') label = p.k + '/4 \u00b7 +' + p.d;
       else if (k === 'tf') label = p.k + '/6 \u00b7 +' + p.d;
+      else if (k === 'top') label = p.k + '/5 \u00b7 +' + p.d;
       else if (k === 'guess') label = typeof p.ch === 'number' ? '#' + p.rk + ' \u00b7 +' + p.d : t('noGuess');
       else if (k === 'dash') label = (p.rk ? '#' + p.rk : p.k + '/' + DASH_GOAL) + ' \u00b7 +' + p.d;
       else label = p.d ? '+' + p.d : (p.ch == null ? t('slow') : t('wrong'));
@@ -1118,6 +1137,13 @@ const PV = {
       <div class="tfbtns"><button type="button" class="opt o1 big" data-act="tfpick" data-i="1"><span class="txt">${esc(t('true'))}</span></button><button type="button" class="opt o2 big" data-act="tfpick" data-i="0"><span class="txt">${esc(t('false'))}</span></button></div>
       <div class="tfdots">${st.map((_, i) => `<i class="${i < j ? 'on' : ''}"></i>`).join('')}</div>`;
   },
+  top(G) {
+    const it = (G.mg && G.mg.it) || [], locked = PH.sel != null, n = PH.pick.length;
+    return `<h2 class="toph">${esc(String((G.mg && G.mg.t) || ''))}</h2>${locked ? '' : `<div class="pbar" style="--dur:${+G.dur || SEC.top}s"></div>`}
+      <div class="topstack">${it.map((x, i) => { const on = PH.pick.includes(i);
+        return `<button type="button" class="opt plain ${on ? 'on' : !locked && n >= 5 ? 'faded' : ''}" data-act="toppick" data-i="${i}" ${locked ? 'disabled' : ''}><span class="let ${on ? 'set' : ''}">${on ? '\u2713' : ''}</span><span class="txt">${esc(String(x))}</span></button>`; }).join('')}</div>
+      ${locked ? `<p class="lead">${esc(t('lockedWatch'))}</p>` : `<p class="lead">${esc(t('topHelp', n))}</p><button type="button" class="btn" data-act="toplock" ${n === 5 ? '' : 'disabled'}>${esc(t('lockIt'))}</button>`}`;
+  },
   guess(G) {
     const m = G.mg || {}, lo = +m.lo || 0, hi = +m.hi || 100, step = +m.step || 1;
     if (PH.gv == null) PH.gv = Math.round((lo + hi) / 2 / step) * step;
@@ -1137,6 +1163,7 @@ const PV = {
     if (G.mg) {
       const k = +me.k || 0, kind = G.kind; let headline, sub = '';
       if (kind === 'tf') headline = t('kOfN', k, 6);
+      else if (kind === 'top') headline = t('kOfN', k, 5);
       else if (kind === 'guess') { headline = me.g == null ? t('noGuess') : t('placeN', +me.rk || 0); sub = `<p class="lead">${esc(t('answerWas', fmtG(G.ans, G.mg.u)))}${me.g == null ? '' : ' ' + esc(t('youSaid', fmtG(me.g, G.mg.u)))}</p>`; }
       else if (kind === 'dash') headline = me.rk ? t('placeN', +me.rk) : k + ' / ' + DASH_GOAL;
       else headline = t('kOfN', k, 4);
@@ -1280,6 +1307,8 @@ function phClick(e) {
   if (act === 'matchpick' && PH.sel == null && !PH.pick.includes(i)) { PH.pick.push(i);
     if (PH.pick.length === 4) { PH.sel = 1; phSend({ n, k: 'match', c: PH.pick.slice() }); buzz(25); } return phRender(); }
   if (act === 'matchreset' && PH.sel == null) { PH.pick = []; return phRender(); }
+  if (act === 'toppick' && PH.sel == null) { const at = PH.pick.indexOf(i); if (at >= 0) PH.pick.splice(at, 1); else if (PH.pick.length < 5) PH.pick.push(i); else return; buzz(8); return phRender(); }
+  if (act === 'toplock' && PH.sel == null && PH.pick.length === 5) { PH.sel = 1; phSend({ n, k: 'top', c: PH.pick.slice().sort((a, b) => a - b) }); buzz(25); return phRender(); }
   if (act === 'tfpick' && PH.sel == null) { if (Date.now() < PH.guard) return; PH.pick.push(i ? 1 : 0); PH.guard = Date.now() + 250;
     if (PH.pick.length >= 6) { PH.sel = 1; phSend({ n, k: 'tf', c: PH.pick.slice(0, 6) }); buzz(25); } return phRender(); }
   if (act === 'gstep' && PH.sel == null && G && G.mg) { const m = G.mg; PH.gv = clamp(PH.gv + i * m.step, m.lo, m.hi); $('#gz').value = PH.gv; $('#gVal').textContent = fmtG(PH.gv, m.u); return; }

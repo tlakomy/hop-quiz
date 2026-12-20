@@ -669,6 +669,26 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .goldq{grid-column:1/-1;justify-self:start;margin:0 0 .25em;padding:.18em .7em;border-radius:2em;font-family:var(--display);font-size:1.25em;color:var(--ink);background:linear-gradient(180deg,#ffe9a0,#ffc93c 55%,#e89b12);box-shadow:0 .16em 0 #a86400,0 0 1.2em rgba(255,210,74,.6);animation:goldq 1s ease-in-out infinite alternate}
 @keyframes goldq{to{transform:scale(1.05)}}
 .lowfx .goldq{animation:none}
+.topgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em .8em}
+.toptile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.05em .6em;align-items:center;align-content:center;background:linear-gradient(180deg,#5b2f7c,#35194a);box-shadow:0 .25em 0 #1f0d2b,inset 0 .1em 0 rgba(255,255,255,.2);border:.18em solid var(--plum-2);border-radius:1em;padding:.5em .7em;min-height:4.8em}
+.toptile .let{grid-row:1/span 2;font-family:var(--display);font-size:1.4em;width:1.5em;height:1.5em;border-radius:.35em;display:grid;place-items:center;color:var(--ink);background:var(--cream);box-shadow:0 .1em 0 rgba(0,0,0,.4),inset 0 .08em 0 rgba(255,255,255,.55)}
+.toptile b{font-size:1.2em;line-height:1.12;overflow-wrap:anywhere}
+.toptile small{grid-column:2;font-size:.92em;line-height:1.15;color:var(--gold);font-weight:700}
+.tv-main.enter .toptile{animation:rise .4s both}
+.toptile.in{border-color:var(--good);animation:pop2 .45s cubic-bezier(.3,1.5,.5,1) both!important}
+.toptile.in .let{background:var(--good)}
+.toptile.out{animation:topout .5s both!important}
+.toptile.out b{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:.12em}
+.toptile.out .let{background:var(--bad)}
+.toptile.out small{color:var(--cream)}
+@keyframes topout{from{opacity:0;transform:translateY(.6em)}to{opacity:.62;transform:none}}
+.toph{font-size:1.15em;line-height:1.2;margin:0}
+.topstack{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.topstack .opt{min-height:3.5em;padding:.45em .5em;gap:.45em;font-size:.9em;text-align:left}
+.topstack .opt .txt{overflow-wrap:anywhere;line-height:1.15}
+.topstack .opt.on{outline:.18em solid var(--good);outline-offset:-.18em}
+.topstack .opt.on .let{background:var(--good);color:var(--ink)}
+.topstack .opt.faded{opacity:.5}
 .ln-tw{display:block;font-style:normal;font-size:.62em;line-height:1;color:var(--leaf);white-space:nowrap}
 /* version, bottom-left on every screen */
 .ver{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));font:600 12px/1 var(--body);color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000}
@@ -684,23 +704,25 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .ph{padding-bottom:78px}
 </style>
 
-<script src="js/qrcode.js?v=1.1"></script>
-<script src="js/peerjs.min.js?v=1.1"></script>
-<script src="js/i18n.js?v=1.1"></script>
-<script src="js/questions.js?v=1.1"></script>
-<script src="js/questions2.js?v=1.1"></script>
-<script src="js/questions3.js?v=1.1"></script>
-<script src="js/extras.js?v=1.1"></script>
-<script src="js/extras2.js?v=1.1"></script>
-<script src="js/pl.js?v=1.1"></script>
-<script src="js/pl2.js?v=1.1"></script>
-<script src="js/cats2.js?v=1.1"></script>
-<script src="js/extras3.js?v=1.1"></script>
-<script src="js/xmas.js?v=1.1"></script>
-<script src="js/bunnyvoice.js?v=1.1"></script>
-<script src="js/voice.js?v=1.1"></script>
-<script src="js/voice_pl.js?v=1.1"></script>
-<script src="js/net.js?v=1.1"></script>
-<script src="js/game.js?v=1.1"></script>
+<script src="js/qrcode.js?v=1.2"></script>
+<script src="js/peerjs.min.js?v=1.2"></script>
+<script src="js/i18n.js?v=1.2"></script>
+<script src="js/questions.js?v=1.2"></script>
+<script src="js/questions2.js?v=1.2"></script>
+<script src="js/questions3.js?v=1.2"></script>
+<script src="js/extras.js?v=1.2"></script>
+<script src="js/extras2.js?v=1.2"></script>
+<script src="js/pl.js?v=1.2"></script>
+<script src="js/pl2.js?v=1.2"></script>
+<script src="js/cats2.js?v=1.2"></script>
+<script src="js/extras3.js?v=1.2"></script>
+<script src="js/cats3.js?v=1.2"></script>
+<script src="js/top5.js?v=1.2"></script>
+<script src="js/xmas.js?v=1.2"></script>
+<script src="js/bunnyvoice.js?v=1.2"></script>
+<script src="js/voice.js?v=1.2"></script>
+<script src="js/voice_pl.js?v=1.2"></script>
+<script src="js/net.js?v=1.2"></script>
+<script src="js/game.js?v=1.2"></script>
 </body>
 </html>
