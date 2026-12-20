@@ -23,7 +23,7 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.2';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.2.1';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, reveal: 8.5, climb: 17 };
 const TOP = 40, HEAD = 16, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 18, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
@@ -420,14 +420,19 @@ function tvStart() {
 function playFilm() {
   const box = $('#film'), v = $('#filmV');
   if (still) return endFilm();
-  box.hidden = false; v.src = 'vid/intro.mp4'; v.muted = !TV.sound; v.volume = .9;
-  v.onended = endFilm; v.onerror = endFilm;
-  v.onloadedmetadata = () => { if (TV.G.ph === 'intro' && isFinite(v.duration)) TV.end = Date.now() + v.duration * 1000 + 600; };
-  const p = v.play(); if (p && p.catch) p.catch(endFilm);
+  box.hidden = false; vidFree($('#bgStage')); vidFree($('#bgHill'));
+  const n = TV.G.n;
+  setTimeout(() => {                 // give the screen a moment to let go of the background film
+    if (TV.G.n !== n || TV.G.ph !== 'intro') return;
+    v.src = 'vid/intro.mp4'; v.muted = !TV.sound; v.volume = .9;
+    v.onended = endFilm; v.onerror = endFilm;
+    v.onloadedmetadata = () => { if (TV.G.ph === 'intro' && isFinite(v.duration)) TV.end = Date.now() + v.duration * 1000 + 600; };
+    const p = v.play(); if (p && p.catch) p.catch(endFilm);
+  }, 300);
 }
 function endFilm() {
   const box = $('#film'), v = $('#filmV');
-  v.onended = v.onerror = v.onloadedmetadata = null; try { v.pause(); } catch {}
+  v.onended = v.onerror = v.onloadedmetadata = null; vidFree(v);
   box.hidden = true;
   if (TV.G.ph === 'intro') tvNextRound();
 }
@@ -595,10 +600,13 @@ function tvGala() {
   if (!list.length) return tvEnd();
   const lead = ranking()[0]; if (lead && !still) { try { fetch('vid/win_b' + lead.b + '.mp4').catch(() => {}); } catch {} }   // warm the cache for the winner's film
   G.aw = list; TV.say = null; music('gala'); wipe(); tvPhase('gala', 3.5 + 3.4 * list.length); host('gala');
+  /* Fetch the winner's film ahead of time (as a plain download, not as a second film on screen). */
+  const top1 = ranking()[0]; if (top1 && !still) try { fetch('vid/win_b' + top1.b + '.mp4').catch(() => {}); } catch {}
   list.forEach((a, i) => later(2200 + 3400 * i, () => { const p = TV.P.get(a.id); sfx('correct'); if (p) bsay(p.b, pick(['c1', 'c2'])); burstAt(document.querySelector(`#tvMain .aw[data-i="${i}"]`), 50, 1.1); }));
 }
 function tvEnd() {
   const G = TV.G; G.win = (ranking()[0] || {}).id || ''; TV.winFilm = false; TV.winSay = '';
+  vidFree($('#bgStage')); vidFree($('#bgHill')); TV.winAt = Date.now() + 600;
   music(null); sfx('fanfare'); wipe(); tvPhase('end', 0); host('end'); rain(220); burst(.3, .45, 120, 1.6); flash('y');
   later(3200, () => { const w = TV.P.get(G.win), el = $('#winSay'); if (w) { TV.winSay = bsay(w.b, 'win'); if (el) { el.textContent = TV.winSay; el.classList.add('pop'); } } });
   winParty();
@@ -606,13 +614,12 @@ function tvEnd() {
 /* The winner's film is started by hand; if this screen cannot play it, the winner's cheering cut-out
    takes its place. Confetti keeps coming for a while either way. */
 function winParty() {
-  const n = TV.G.n, v = document.querySelector('.winfilm');
-  if (v && !still) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {});
-  }
+  const n = TV.G.n;
   /* Whichever film element is on screen (the view can be redrawn), it counts once it has really moved. */
   const chk = setInterval(() => {
     if (TV.G.n !== n) return clearInterval(chk);
     const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow'); if (!f || !box || still) return;
+    if (!f.getAttribute('src')) { if (Date.now() < (TV.winAt || 0)) return; f.muted = true; f.src = f.dataset.src; }   // loaded only after the background film has let go
     if (f.paused) { const q = f.play(); if (q && q.catch) q.catch(() => {}); }
     if (!TV.winFilm && f.currentTime > .6) { TV.winFilm = true; box.classList.remove('nofilm'); }
   }, 400);
@@ -774,7 +781,7 @@ const VIEW = {
   end(G) {
     const r = ranking(), w = TV.P.get(G.win) || r[0];
     if (!w) return `<h2 class="big">${esc(t('gameOver'))}</h2>`;
-    return `<div class="endwrap"><div class="winner"><div class="winshow ${TV.winFilm ? '' : 'nofilm'}"><video class="winfilm" src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" ${still ? '' : 'autoplay'} muted loop playsinline></video><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay ${TV.winSay ? 'pop' : ''}" id="winSay">${esc(TV.winSay || '')}</p></div>
+    return `<div class="endwrap"><div class="winner"><div class="winshow ${TV.winFilm ? '' : 'nofilm'}"><video class="winfilm" ${TV.winFilm && !still ? `src="vid/win_b${w.b}.mp4" autoplay` : ''} data-src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" muted loop playsinline></video><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay ${TV.winSay ? 'pop' : ''}" id="winSay">${esc(TV.winSay || '')}</p></div>
       <div><h2 class="big">${esc(t('standings'))}</h2><ol class="rank">${r.map((p, i) =>
         `<li style="--c:${BUNC[p.b]};animation-delay:${.15 * i}s"><b>${i + 1}</b><span class="mini">${mini(p.b)}</span><span>${esc(p.nm)}</span><b>${p.st}/${TOP} \u00b7 ${num(p.s)} ${esc(t('pts'))}</b></li>`).join('')}</ol>
       <button type="button" class="btn go" data-act="again">${esc(t('again'))}</button></div></div>`;
@@ -884,13 +891,16 @@ function tvStrip() {
     return `<div class="pc ${p.here ? '' : 'away'} ${top === p.id && !G.fin ? 'lead' : ''}" style="--c:${BUNC[p.b]}">${hit}${tick}${fire}<div class="pc-av">${mini(p.b)}</div><div class="pc-nm">${esc(p.nm)}</div><div class="pc-sc">${G.fin ? p.st + '/' + TOP : num(p.s)}</div></div>`;
   }).join('');
 }
-/* Many TVs can decode only one film at a time, so at most one background film runs,
-   and none while the intro or the winner's film is on, or in light-effects mode. */
+/* Many TVs can decode only one film at a time, and they draw it on a layer under the page. A film that is
+   merely paused keeps that layer, and the next film then shows as a see-through hole. So at most one
+   background film is loaded, and none while the intro or the winner's film is on, or in light-effects mode:
+   the others are unloaded and show their still picture. */
+function vidFree(v) { if (!v) return; try { v.pause(); } catch {} if (v.getAttribute('src')) { v.removeAttribute('src'); try { v.load(); } catch {} } }
 function bgSync() {
   const G = TV.G, off = still || FXQ.lite || G.ph === 'end' || G.ph === 'intro', want = off ? '' : G.fin ? 'bgHill' : 'bgStage';
   for (const id of ['bgStage', 'bgHill']) { const v = $('#' + id); if (!v) continue;
     if (id === want) { if (!v.getAttribute('src')) v.src = id === 'bgHill' ? 'vid/hill.mp4' : 'vid/stage.mp4'; if (v.paused) v.play().catch(() => {}); }
-    else if (!v.paused) v.pause(); }
+    else vidFree(v); }
 }
 function tvRender() {
   const G = TV.G, tv = $('#tv');

@@ -60,5 +60,6 @@ It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pa
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.2.1 - TVs that can show only one film at a time: the background film is unloaded before the intro and the winner's film, so those are no longer an empty frame
 - 1.2 - Top five mini-game; four new categories (video games, the 1990s, the 2000s, the human body), each with its own card and tune
 - 1.1 - length by the clock, longer and closer finale, goo you wipe off, pictures that sharpen on TVs, winner dance from the first second, more pictures and mini-game sets
