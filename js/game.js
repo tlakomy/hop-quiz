@@ -18,16 +18,18 @@ const DATA = {
     src: Object.assign({}, PLD.qs, { pic: PLD.pics, sort: PLD.sorts, match: PLD.match, tf: PLD.tf, guess: PLD.guess, top: PLD.top || [] }) }
 };
 const POW = [{ k: 'm', img: 'mush' }, { k: 'f', img: 'frost' }, { k: 'n', img: 'nibble' }, { k: 's', img: 'spin' }, { k: 'd', img: 'torch' }, { k: 'u', img: 'flip' }];
-const MINIS = ['sort', 'match', 'tf', 'guess', 'dash', 'top'];
-const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess: 'guesst', dash: 'dasht', top: 'topt' };
+/* Arcade mini-games: the phone keeps the score itself (no network lag in the way) and reports it. */
+const ARC = ['whack', 'reflex', 'tug', 'stop', 'throw'], ARC_WAIT = 3000, WH = { dur: 15000, step: 620, show: 820, mole: .22 }, TUG_DUR = 15000, TUG_WIN = 12, REFLEX_N = 3, THROW_N = 3;
+const MINIS = ['sort', 'match', 'tf', 'guess', 'dash', 'top'].concat(ARC);
+const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess: 'guesst', dash: 'dasht', top: 'topt', whack: 'whackt', reflex: 'reflext', tug: 'tugt', stop: 'stopt', throw: 'throwt' };
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.3.2';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.4';
 /* Seconds for each decision. */
-const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, reveal: 8.5, climb: 17 };
+const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, whack: 20, reflex: 26, tug: 19, stop: 15, throw: 26, reveal: 8.5, climb: 17 };
 const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
-const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash', 'top'];
+const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash', 'top'].concat(ARC);
 /* Looping music beds and their volumes. */
 const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .6, gala: .4 };
 /* Every category has its own tune, played from the moment it is chosen until the answer is revealed. */
@@ -113,6 +115,12 @@ function tfPoints(k, ms, durMs) { return 150 * k + (k === 6 ? Math.round(100 * (
 /* Top five: any five picks out of eight contain at least two hits, so every hit still counts the same. */
 function topPoints(k, ms, durMs) { return 200 * k + (k === 5 ? Math.round(200 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
 function isPick5(c) { return Array.isArray(c) && c.length === 5 && c.every(i => Number.isInteger(i) && i >= 0 && i < 8) && new Set(c).size === 5; }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+/* Every phone gets the same burrows in the same order: [{ h: burrow 0-8, m: mole? }]. */
+function whackSeq(seed) { const r = mulberry(seed), n = Math.floor(WH.dur / WH.step), out = []; let last = -1;
+  for (let i = 0; i < n; i++) { let h = Math.floor(r() * 9); if (h === last) h = (h + 1 + Math.floor(r() * 7)) % 9; const m = r() < WH.mole && i > 0; out.push({ h, m }); last = h; } return out; }
+const fmtSec = ms => (ms / 1000).toFixed(2).replace('.', LG === 'pl' ? ',' : '.') + ' s';
+const tugOk = () => tvPlayers().filter(p => p.here && p.id !== 'local').length >= 2;
 function rankPoints(rank, table, rest) { return rank <= table.length ? table[rank - 1] : rest; }
 /* A small thank-you for a run of right answers: +20 for the second in a row, up to +100. */
 function streakBonus(n) { return n >= 2 ? Math.min(100, 20 * (n - 1)) : 0; }
@@ -373,7 +381,7 @@ function tvPush() {
     const o = { id: p.id, nm: p.nm, b: p.b, s: p.s, st: p.st, ov: p.ov | 0, d: p.d, a: p.done ? 1 : 0, h: p.hit, x: p.str | 0 };
     if (G.ph === 'reveal') {
       o.c = Array.isArray(p.ch) ? -2 : p.ch == null ? -1 : p.ch; o.k = p.k | 0; o.rk = p.rk | 0;
-      if (G.kind === 'guess' && !G.fin) { o.g = typeof p.ch === 'number' ? p.ch : null; o.c = -2; }
+      if ((G.kind === 'guess' || G.kind === 'stop') && !G.fin) { o.g = typeof p.ch === 'number' ? p.ch : null; o.c = -2; }
     }
     return o;
   });
@@ -410,7 +418,7 @@ function draw(c) {
   }
   const key = LG + c; if (!left(c)) TV.deck[key] = shuffle(pool(c).map((_, i) => i)); const it = pool(c)[TV.deck[key].pop()]; deckSave(); return it;
 }
-function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'rnk', 'ans', 'fast', 'gold']) delete G[k]; }
+function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'rnk', 'ans', 'fast', 'gold', 'tw']) delete G[k]; }
 function resetScores() { for (const p of TV.P.values()) Object.assign(p, { s: 0, st: 0, ov: 0, tw: 0, d: 0, hit: '', ch: null, str: 0, k: 0, rk: 0 }, STATS); delete TV.G.aw; TV.say = null; }
 
 function tvStart() {
@@ -446,7 +454,7 @@ function tvNextRound() {
   if (G.r > 4 && (el + avg * .5 >= budget || G.r > TV.seq.length)) { G.r--; return tvClimb(); }
   G.left = Math.max(0, Math.round((budget - el) / 60000));
   if (G.r === 2 && SND.ok) sndLoad('audio/fin.mp3', true).catch(() => {});      // have the finale music ready
-  clearRound(); G.kind = TV.seq[G.r - 1] || 'quiz';
+  clearRound(); G.kind = TV.seq[G.r - 1] || 'quiz'; if (G.kind === 'tug' && !tugOk()) G.kind = 'whack';
   for (const p of TV.P.values()) { p.vote = null; p.hit = ''; p.d = 0; p.ch = null; p.k = 0; p.rk = 0; }
   music(bed()); wipe(); TV.say = null;
   if (G.kind === 'quiz') { const ids = shuffle(D().cats.map(c => c.id)); G.cats = G.pk === 'x' && D().x ? shuffle(['xmas', ids[0], ids[1]]) : ids.slice(0, 3); tvPhase('vote', SEC.vote); host(G.r === 1 ? 'start' : 'vote'); }
@@ -513,7 +521,8 @@ function tvEndAsk() {
   if (any) { flash('g'); setTimeout(() => burstAt(document.querySelector('#tvMain .ans.ok'), 70, 1.2), 250); } else flash('r');
 }
 function tvMini() {
-  const G = TV.G, kind = G.kind;
+  const G = TV.G; if (G.kind === 'tug' && !tugOk()) G.kind = 'whack';
+  const kind = G.kind;
   for (const p of TV.P.values()) { p.ch = null; p.d = 0; p.ms = 0; p.k = 0; p.rk = 0; }
   if (kind === 'sort') {
     const set = draw('sort'), order = shuffle([0, 1, 2, 3]);
@@ -535,9 +544,15 @@ function tvMini() {
     const set = draw('top'), all = set[1].map((x, i) => [x[0], x[1], i + 1]).concat(set[2].map(x => [x[0], x[1], 0])), order = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
     G.mg = { t: set[0], it: order.map(i => all[i][0]) };
     TV.cur = { rnk: order.map(i => all[i][2]), det: order.map(i => all[i][1]) };
+  } else if (ARC.includes(kind)) {
+    TV.cur = {};
+    if (kind === 'whack') G.mg = { seed: 1 + Math.floor(Math.random() * 1e9) };
+    else if (kind === 'tug') { const tm = {}; shuffle(tvPlayers().filter(p => p.here && p.id !== 'local').map(p => p.id)).forEach((id, i) => { tm[id] = i % 2; }); G.mg = { tm }; }
+    else if (kind === 'stop') G.mg = { tg: pick([4, 5, 6, 7]) * 1000 };
+    else G.mg = { n: kind === 'reflex' ? REFLEX_N : THROW_N };
   } else { G.mg = { goal: DASH_GOAL }; TV.cur = {}; }
-  tvPhase(kind, SEC[kind]); music(kind === 'dash' ? 'dash' : 'mini');
-  if (kind === 'dash') { const n = G.n; setTimeout(() => { if (TV.G.n === n) host('go'); }, DASH_WAIT - 300); } else host('mini');
+  tvPhase(kind, SEC[kind]); music(kind === 'dash' || ARC.includes(kind) ? 'dash' : 'mini');
+  if (kind === 'dash' || kind === 'whack' || kind === 'tug') { const n = G.n; setTimeout(() => { if (TV.G.n === n) host('go'); }, DASH_WAIT - 300); } else host('mini');
   const me = TV.P.get('local'); if (me && kind !== 'dash') me.done = true;
 }
 function tvEndMini() {
@@ -560,6 +575,21 @@ function tvEndMini() {
     for (const p of ps) { let k = 0; const ok = isPick5(p.ch); if (ok) for (const i of p.ch) if (cur.rnk[i]) k++;
       p.k = k; p.d = ok ? topPoints(k, p.ms, durMs) : 0; any = any || k === 5; }
     G.rnk = cur.rnk; G.det = cur.det;
+  } else if (ARC.includes(kind)) {
+    for (const p of ps) { p.rk = 0; p.d = 0; }
+    if (kind === 'tug') {
+      const tm = G.mg.tm, avg = s => { const m = ps.filter(p => tm[p.id] === s); return m.length ? m.reduce((a, p) => a + p.k, 0) / m.length : 0; };
+      const a0 = avg(0), a1 = avg(1), win = a0 === a1 ? -1 : a0 > a1 ? 0 : 1; G.tw = win;
+      for (const p of ps) if (p.id in tm && p.k > 0) { p.rk = win < 0 ? 0 : tm[p.id] === win ? 1 : 2; p.d = win < 0 ? 600 : tm[p.id] === win ? 900 : 300; }
+      any = win >= 0;
+    } else {
+      const tg = G.mg.tg, val = p => kind === 'stop' ? Math.abs(p.ch - tg) : p.k;
+      const got = kind === 'stop' ? ps.filter(p => typeof p.ch === 'number').sort((a, b) => val(a) - val(b) || a.ms - b.ms)
+        : kind === 'reflex' ? ps.filter(p => p.k > 0).sort((a, b) => a.k - b.k) : ps.filter(p => p.k > 0).sort((a, b) => b.k - a.k || a.ms - b.ms);
+      got.forEach((p, i) => { p.rk = i > 0 && val(got[i - 1]) === val(p) ? got[i - 1].rk : i + 1; p.d = rankPoints(p.rk, [1000, 800, 650, 550], 450); });
+      if (kind === 'stop') G.ans = tg;
+      any = got.length > 0;
+    }
   } else {
     const fin = ps.filter(p => p.k >= DASH_GOAL).sort((a, b) => a.ms - b.ms);
     for (const p of ps) { p.rk = 0; p.d = Math.round(400 * clamp(p.k / DASH_GOAL, 0, 1)); }
@@ -570,8 +600,8 @@ function tvEndMini() {
   const top = ps.slice().sort((a, b) => b.d - a.d)[0], who = top && top.d ? top : pick(ps);
   TV.say = who ? { id: who.id, text: bsay(who.b, top && top.d ? pick(['c1', 'c2']) : pick(['s1', 's2'])) } : null;
   music(bed()); sfx(any ? 'correct' : 'drumroll');
-  tvPhase('reveal', kind === 'guess' ? 11 : kind === 'dash' ? 8.5 : kind === 'top' ? 12.5 : 10.5);
-  later(1500, () => host(kind === 'guess' ? 'guessr' : kind === 'dash' ? 'dashr' : kind === 'top' ? 'topr' : any ? 'perf' : 'mrev'));
+  tvPhase('reveal', kind === 'guess' ? 11 : kind === 'dash' ? 8.5 : kind === 'top' ? 12.5 : ARC.includes(kind) ? 9.5 : 10.5);
+  later(1500, () => host(kind === 'guess' ? 'guessr' : kind === 'dash' ? 'dashr' : kind === 'top' ? 'topr' : ARC.includes(kind) ? 'arcr' : any ? 'perf' : 'mrev'));
   if (any) { flash('g'); burst(.55, .4, 90, 1.3); }
 }
 function tvAfterReveal() {
@@ -653,6 +683,14 @@ function tvAct(p, a) {
   if (a.k === 'tf' && G.ph === 'tf' && isBits(c)) { p.ch = c.slice(); return lock(); }
   if (a.k === 'top' && G.ph === 'top' && isPick5(c)) { p.ch = c.slice(); return lock(); }
   if (a.k === 'guess' && G.ph === 'guess' && typeof c === 'number' && isFinite(c)) { p.ch = clamp(c, G.mg.lo, G.mg.hi); return lock(); }
+  if (a.k === 'arc' && ARC.includes(G.ph) && typeof c === 'number' && isFinite(c)) {
+    const el = Date.now() - TV.t0, v = Math.round(c), fin = a.f === 1;
+    if (G.ph === 'whack') { p.k = clamp(v, 0, Math.max(0, Math.ceil((el - ARC_WAIT + 900) / WH.step))); return fin ? lock() : 'live'; }
+    if (G.ph === 'tug') { if (!G.mg.tm || !(p.id in G.mg.tm)) return false; const k = clamp(v, 0, el <= ARC_WAIT - 600 ? 0 : Math.floor((el - ARC_WAIT + 600) / 1000 * 18) + 3); if (k > p.k) p.k = k; return 'live'; }
+    if (G.ph === 'reflex') { if (v >= 90 && v <= 5000 && (!p.k || v < p.k)) p.k = v; return fin ? lock() : 'live'; }
+    if (G.ph === 'stop') { p.ch = clamp(v, 0, 60000); return lock(); }
+    if (G.ph === 'throw') { p.k = clamp(v, 0, 100 * THROW_N); return fin ? lock() : 'live'; }
+  }
   if (a.k === 'dash' && G.ph === 'dash' && Number.isInteger(c)) {
     const el = Date.now() - TV.t0 - (DASH_WAIT - 600), cap = el <= 0 ? 0 : Math.floor(el / 1000 * 18) + 3;
     const k = clamp(c, 0, Math.min(DASH_GOAL, cap));
@@ -691,7 +729,7 @@ function tvTick() {
   tvPeers();
   const G = TV.G, now = Date.now(), act = tvPlayers().filter(p => p.here);
   if (act.length && act.every(p => p.done) && !TV.rush && TIMED.includes(G.ph)) { TV.rush = true; TV.end = Math.min(TV.end, now + 900); }
-  if (G.ph === 'dash') dashLive();
+  if (G.ph === 'dash') dashLive(); else if (ARC.includes(G.ph)) arcLive();
   if (TV.end && now >= TV.end) {
     const ph = G.ph;
     if (ph === 'intro') endFilm(); else if (ph === 'title') tvAfterTitle(); else if (ph === 'vote') tvEndVote(); else if (ph === 'cat') tvMaybePower(); else if (ph === 'power') tvEndPower();
@@ -705,6 +743,55 @@ function tvTick() {
     if (hurry && sec !== TV.lastSec && sec > 0) beep(sec <= 2 ? 990 : 740, .09, .06);
     TV.lastSec = sec;
   }
+}
+/* ---- arcade mini-games on the TV ---- */
+function arcVal(kind, p, G) {
+  if (kind === 'reflex') return p.k ? p.k + ' ms' : '\u2013';
+  if (kind === 'stop') return typeof p.ch === 'number' ? (G.ph === 'reveal' ? fmtSec(p.ch) : '\u2713') : '\u2013';
+  return String(p.k);
+}
+function arcPc(kind, p, G) {
+  if (kind === 'whack') return clamp(p.k / 18, 0, 1) * 100;
+  if (kind === 'throw') return clamp(p.k / (100 * THROW_N), 0, 1) * 100;
+  if (kind === 'reflex') return p.k ? clamp((750 - p.k) / 600, .06, 1) * 100 : 0;
+  if (kind === 'stop') return typeof p.ch === 'number' ? (G.ph === 'reveal' ? clamp(1 - Math.abs(p.ch - G.mg.tg) / 2000, .06, 1) * 100 : 100) : 0;
+  return 0;
+}
+function tugLead(G) {
+  const tm = (G.mg && G.mg.tm) || {}, avg = s => { const m = tvPlayers().filter(p => tm[p.id] === s); return m.length ? m.reduce((a, p) => a + p.k, 0) / m.length : 0; };
+  return clamp((avg(1) - avg(0)) / TUG_WIN, -1, 1);
+}
+function arcView(G, head, done) {
+  const kind = G.kind, m = G.mg || {};
+  if (kind === 'tug') {
+    const tm = m.tm || {}, lead = tugLead(G);
+    const team = s => `<div class="tugteam t${s} ${done && G.tw === s ? 'won' : ''}"><h3>${esc(t(s ? 'teamB' : 'teamA'))}</h3><div class="tugbuns">${tvPlayers().filter(p => tm[p.id] === s).map(p => `<span class="tugb" data-id="${esc(p.id)}" style="--c:${BUNC[p.b]}">${mini(p.b)}<b>${esc(p.nm)}</b><i>${p.k}</i></span>`).join('')}</div></div>`;
+    return `<div class="q tugq">${head}<h2 class="qtext">${esc(!done ? t('arcGo_tug') : G.tw < 0 ? t('tugDraw') : t('tugWon', t(G.tw ? 'teamB' : 'teamA')))}</h2>${done ? '' : '<div class="go321" id="go321"></div>'}
+      <div class="tugfield">${team(0)}<div class="rope"><i class="ropeline"></i><b class="ropemid"></b><span class="ropeflag" id="ropeFlag" style="left:${50 + lead * 44}%"></span></div>${team(1)}</div></div>`;
+  }
+  const ps = tvPlayers().slice(); if (done) ps.sort((a, b) => (a.rk || 99) - (b.rk || 99));
+  const rows = ps.map(p => { const pc = arcPc(kind, p, G), v = arcVal(kind, p, G);
+    return `<div class="dl ${done && p.rk === 1 ? 'fin' : ''}" data-id="${esc(p.id)}" style="--c:${BUNC[p.b]}"><span class="dl-nm">${esc(p.nm)}</span>
+      <div class="dl-tr"><i class="dl-fill" style="width:${pc}%"></i><span class="dl-av" style="left:${pc}%">${mini(p.b)}</span></div><span class="dl-n">${esc(done && p.rk ? '#' + p.rk + ' \u00b7 ' + v : v)}</span></div>`; }).join('');
+  const title = kind === 'stop' ? t(done ? 'arcStopDone' : 'arcStopGo', fmtSec(m.tg)) : t((done ? 'arcDone_' : 'arcGo_') + kind);
+  return `<div class="q dashq arcq">${head}<h2 class="qtext">${esc(title)}</h2>${kind === 'whack' && !done ? '<div class="go321" id="go321"></div>' : ''}<div class="dlanes">${rows}</div></div>`;
+}
+function arcLive() {
+  const G = TV.G, kind = G.ph, el = Date.now() - TV.t0;
+  if (kind === 'whack' || kind === 'tug') {
+    const cd = el < 1000 ? '3' : el < 2000 ? '2' : el < ARC_WAIT ? '1' : el < ARC_WAIT + 900 ? t('go') : '';
+    if (cd !== TV.cd) { TV.cd = cd; const c = $('#go321'); if (c) { c.textContent = cd; c.classList.remove('pop'); void c.offsetWidth; if (cd) c.classList.add('pop'); }
+      if (cd) beep(cd === t('go') ? 1180 : 620, cd === t('go') ? .35 : .12, .09, 'square'); }
+  }
+  if (kind === 'tug') {
+    const lead = tugLead(G), f = $('#ropeFlag'); if (f) f.style.left = (50 + lead * 44) + '%';
+    document.querySelectorAll('#tvMain .tugb').forEach(x => { const p = TV.P.get(x.dataset.id), i = x.querySelector('i'); if (p && i && i.textContent !== String(p.k)) i.textContent = p.k; });
+    if (Math.abs(lead) >= 1 && el > ARC_WAIT + 2000 && !TV.rush) { TV.rush = true; TV.end = Math.min(TV.end, Date.now() + 500); }   // pulled all the way over
+    return;
+  }
+  document.querySelectorAll('#tvMain .dl').forEach(row => {
+    const p = TV.P.get(row.dataset.id); if (!p) return; const pc = arcPc(kind, p, G), v = arcVal(kind, p, G), n = row.querySelector('.dl-n');
+    row.querySelector('.dl-fill').style.width = pc + '%'; row.querySelector('.dl-av').style.left = pc + '%'; if (n.textContent !== v) n.textContent = v; });
 }
 function dashLive() {
   const el = Date.now() - TV.t0, cd = el < 1000 ? '3' : el < 2000 ? '2' : el < DASH_WAIT ? '1' : el < DASH_WAIT + 900 ? t('go') : '';
@@ -775,6 +862,7 @@ const VIEW = {
   },
   read(G) { return qView(G); }, ask(G) { return qView(G); },
   sort(G) { return miniView(G); }, match(G) { return miniView(G); }, tf(G) { return miniView(G); }, guess(G) { return miniView(G); }, dash(G) { return miniView(G); }, top(G) { return miniView(G); },
+  whack(G) { return miniView(G); }, reflex(G) { return miniView(G); }, tug(G) { return miniView(G); }, stop(G) { return miniView(G); }, throw(G) { return miniView(G); },
   reveal(G) { return G.mg ? miniView(G) : qView(G); },
   climb() { return `<h2 class="big">${esc(t('hill'))}</h2><p class="sub">${esc(t('hillSub'))}</p>${lanes()}`; },
   gala(G) {
@@ -843,6 +931,7 @@ function miniView(G) {
     const rows = m.st.map((s, i) => `<div class="tfrow ${done ? (G.sol[i] ? 'yes' : 'no') : ''}" style="animation-delay:${done ? .55 * i : .08 * i}s"><span class="let">${i + 1}</span><span class="txt">${esc(s)}</span>${done ? `<b class="tfv">${esc(G.sol[i] ? t('true') : t('false'))}</b>` : ''}</div>`).join('');
     return `<div class="q tfq">${head}<h2 class="qtext">${esc(m.t)}</h2><div class="tflist">${rows}</div>${done ? '' : locked}</div>`;
   }
+  if (ARC.includes(kind)) return arcView(G, head, done);
   if (kind === 'top') {
     const idx = m.it.map((_, i) => i); if (done) idx.sort((a, b) => (G.rnk[a] || 9) - (G.rnk[b] || 9));
     const tiles = idx.map((i, n) => { const r = done ? G.rnk[i] : 0;
@@ -879,6 +968,7 @@ function tvStrip() {
       if (k === 'sort' || k === 'match') label = p.k + '/4 \u00b7 +' + p.d;
       else if (k === 'tf') label = p.k + '/6 \u00b7 +' + p.d;
       else if (k === 'top') label = p.k + '/5 \u00b7 +' + p.d;
+      else if (ARC.includes(k)) label = (k !== 'tug' && p.rk ? '#' + p.rk + ' \u00b7 ' : '') + '+' + p.d;
       else if (k === 'guess') label = typeof p.ch === 'number' ? '#' + p.rk + ' \u00b7 +' + p.d : t('noGuess');
       else if (k === 'dash') label = (p.rk ? '#' + p.rk : p.k + '/' + DASH_GOAL) + ' \u00b7 +' + p.d;
       else label = p.d ? '+' + p.d : (p.ch == null ? t('slow') : t('wrong'));
@@ -1042,8 +1132,9 @@ function phSync() {
   if (!PV[view]) view = 'wait';
   const key = G ? G.v + ':' + G.n : '';
   if (view !== PH.view || (key !== PH.key && view !== 'join')) {
-    if (key !== PH.key) { PH.sel = null; PH.stage = 0; PH.pk = null; PH.pick = []; PH.sab = null; PH.offer = null; PH.guard = 0; PH.tap = 0; PH.sent = 0; PH.gv = null; PH.goAt = view === 'dash' ? Date.now() + DASH_WAIT : 0; }
+    if (key !== PH.key) { PH.sel = null; PH.stage = 0; PH.pk = null; PH.pick = []; PH.sab = null; PH.offer = null; PH.guard = 0; PH.tap = 0; PH.sent = 0; PH.gv = null; PH.arc = null; PH.goAt = view === 'dash' ? Date.now() + DASH_WAIT : 0; }
     PH.view = view; PH.key = key; phRender(true);
+    if (ARC.includes(view) && !PH.arc) arcStart();
     if (view === 'reveal' && PH.seenRes !== key) { PH.seenRes = key; const me = phMe() || {}; buzz(me.d ? [40, 60, 90] : 160); }
   } else phLive();
 }
@@ -1167,6 +1258,26 @@ const PV = {
       <div class="gbtns"><button type="button" class="btn quiet" data-act="gstep" data-i="-10">\u2212${num(step * 10)}</button><button type="button" class="btn quiet" data-act="gstep" data-i="-1">\u2212${num(step)}</button><button type="button" class="btn quiet" data-act="gstep" data-i="1">+${num(step)}</button><button type="button" class="btn quiet" data-act="gstep" data-i="10">+${num(step * 10)}</button></div>
       <button type="button" class="btn" data-act="glock">${esc(t('lockIt'))}</button>`;
   },
+  whack() {
+    return `<div class="center arcp"><h2 id="arcH" class="result yes">3</h2><div class="whgrid">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button type="button" class="wh" data-arc="wh" data-i="${i}"><img class="whhole" src="img/hole.webp" alt=""><img class="whc" src="img/carrot.webp" alt=""><img class="whm" src="img/mole.webp" alt=""></button>`).join('')}</div><p class="lead big" id="arcN">0</p></div>`;
+  },
+  tug(G) {
+    const tm = (G.mg && G.mg.tm) || {}, s = tm[PH.id];
+    if (s == null) return `<div class="center"><h2>${esc(t('k_tug'))}</h2><p class="lead">${esc(t('watchTv'))}</p></div>`;
+    return `<div class="center arcp tugp t${s}"><p class="pill">${esc(t('yourTeam', t(s ? 'teamB' : 'teamA')))}</p><h2 id="arcH" class="result yes">3</h2>
+      <button type="button" class="hopbtn" id="arcBtn" data-arc="tap" disabled>${esc(t('pull'))}</button><p class="lead big" id="arcN">0</p></div>`;
+  },
+  reflex() {
+    return `<div class="center arcp"><button type="button" class="rfpad" id="arcPad" data-arc="rf" data-s="wait"><b id="arcH"></b><small id="arcS"></small></button><p class="lead big" id="arcN"></p></div>`;
+  },
+  stop(G) {
+    return `<div class="center arcp"><h2>${esc(t('arcStopGo', fmtSec((G.mg && +G.mg.tg) || 5000)))}</h2><button type="button" class="rfpad" id="arcPad" data-arc="st" data-s="wait"><b id="arcH"></b><small id="arcS"></small></button><p class="lead">${esc(t('stopHelp'))}</p></div>`;
+  },
+  throw() {
+    return `<div class="center arcp"><div class="thfield"><img class="thbasket" src="img/basket.webp" alt=""><img class="thcarrot" id="thCarrot" src="img/carrot.webp" alt=""></div>
+      <div class="thbar"><i class="thzone"></i><span class="thmark" id="thMark"></span></div><h2 id="arcH" class="result yes"></h2>
+      <button type="button" class="btn" id="arcBtn" data-arc="th">${esc(t('throwBtn'))}</button><p class="lead big" id="arcN"></p></div>`;
+  },
   dash() {
     return `<div class="center dashp"><h2 id="dashH" class="result yes">3</h2><div class="dbar"><i id="dashFill"></i></div>
       <button type="button" class="hopbtn" id="hopBtn" data-hop="1" disabled>${esc(t('hop'))}</button><p class="lead" id="dashN">0 / ${DASH_GOAL}</p></div>`;
@@ -1177,6 +1288,9 @@ const PV = {
       const k = +me.k || 0, kind = G.kind; let headline, sub = '';
       if (kind === 'tf') headline = t('kOfN', k, 6);
       else if (kind === 'top') headline = t('kOfN', k, 5);
+      else if (kind === 'tug') headline = +me.rk === 1 ? t('tugYouWon') : +me.rk === 2 ? t('tugYouLost') : G.tw < 0 && me.d ? t('tugDraw') : t('noScore');
+      else if (ARC.includes(kind)) { headline = me.rk ? t('placeN', +me.rk) : t('noScore');
+        sub = kind === 'stop' ? (me.g == null ? '' : `<p class="lead">${esc(t('yourTime', fmtSec(me.g)))} ${esc(t('arcStopDone', fmtSec(G.ans)))}</p>`) : me.rk ? `<p class="lead">${esc(kind === 'reflex' ? k + ' ms' : kind === 'whack' ? t('whGot', k) : k + ' ' + t('pts'))}</p>` : ''; }
       else if (kind === 'guess') { headline = me.g == null ? t('noGuess') : t('placeN', +me.rk || 0); sub = `<p class="lead">${esc(t('answerWas', fmtG(G.ans, G.mg.u)))}${me.g == null ? '' : ' ' + esc(t('youSaid', fmtG(me.g, G.mg.u)))}</p>`; }
       else if (kind === 'dash') headline = me.rk ? t('placeN', +me.rk) : k + ' / ' + DASH_GOAL;
       else headline = t('kOfN', k, 4);
@@ -1281,6 +1395,91 @@ function phLight(e) {
   S.d.x = x; S.d.y = y; el.style.setProperty('--x', x + 'px'); el.style.setProperty('--y', y + 'px');
 }
 function guard(ms) { PH.guard = Date.now() + ms; const w = $('#ansWrap'); if (w) { w.classList.add('guard'); setTimeout(() => { if (Date.now() >= PH.guard - 20) w.classList.remove('guard'); }, ms); } }
+/* ---- arcade mini-games on the phone ---- */
+const ARCP = { raf: 0 };
+function arcStart() {
+  const G = PH.G, kind = PH.view, now = performance.now(), m = G.mg || {};
+  const A = PH.arc = { kind, n: G.n, sent: '', sentAt: 0, k: 0 };
+  if (kind === 'whack') { A.seq = whackSeq(m.seed | 0); A.go = now + ARC_WAIT; A.hit = {}; }
+  else if (kind === 'tug') { A.go = now + ARC_WAIT; A.mine = !!(m.tm && PH.id in m.tm); }
+  else if (kind === 'reflex') { A.tries = 0; A.best = 0; A.msg = ''; arcArm(A, now); }
+  else if (kind === 'stop') { A.go = now + 1500; A.val = null; }
+  else if (kind === 'throw') { A.tries = 0; A.th = Math.random() * 6; A.last = now; A.hold = 0; A.msg = ''; A.pos = .5; }
+  cancelAnimationFrame(ARCP.raf); ARCP.raf = requestAnimationFrame(arcFrame);
+}
+function arcArm(A, now) { A.st = 'wait'; A.at = now + 1400 + Math.random() * 2800; }
+function arcSend(A, c, fin) {
+  const key = c + ':' + (fin ? 1 : 0), now = performance.now();
+  if (key === A.sent || (!fin && now - A.sentAt < 250)) return;
+  A.sent = key; A.sentAt = now; phSend(fin ? { n: A.n, k: 'arc', c, f: 1 } : { n: A.n, k: 'arc', c });
+}
+function arcFrame() {
+  const A = PH.arc; if (!A || PH.view !== A.kind || !PH.G || PH.G.n !== A.n) return;
+  const now = performance.now(), h = $('#arcH'), nEl = $('#arcN'), set = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+  if (A.kind === 'whack' || A.kind === 'tug') {
+    const w = A.go - now, over = now > A.go + (A.kind === 'whack' ? WH.dur + WH.show : TUG_DUR);
+    set(h, over ? t('arcOver') : w > 0 ? String(Math.ceil(w / 1000)) : t(A.kind === 'whack' ? 'whTap' : 'tapTap'));
+    set(nEl, String(A.k));
+    if (A.kind === 'whack') {
+      const el = now - A.go, st = ['', '', '', '', '', '', '', '', ''];
+      if (el >= 0) A.seq.forEach((s, i) => { const t0 = i * WH.step; if (el >= t0 && el < t0 + WH.show) st[s.h] = A.hit[i] ? (s.m ? 'bad' : 'got') : s.m ? 'm' : 'c'; });
+      document.querySelectorAll('#phMain .wh').forEach((c, i) => { if ((c.dataset.s || '') !== st[i]) c.dataset.s = st[i]; });
+      arcSend(A, A.k, over);
+    } else {
+      const btn = $('#arcBtn'), on = w <= 0 && !over; if (btn) { if (btn.disabled === on) btn.disabled = !on; btn.classList.toggle('ready', on); }
+      if (A.mine) arcSend(A, A.k, false);
+    }
+  } else if (A.kind === 'reflex') {
+    const pad = $('#arcPad'), N = REFLEX_N;
+    if (A.st === 'wait' && now >= A.at) { A.st = 'go'; A.t1 = now; buzz(20); }
+    else if (A.st === 'go' && now - A.t1 > 3000) { A.tries++; A.st = 'early'; A.msg = t('slow'); A.at = now + 1100; }
+    else if ((A.st === 'res' || A.st === 'early') && now >= A.at) { if (A.tries >= N) A.st = 'done'; else arcArm(A, now); }
+    if (pad && pad.dataset.s !== A.st) pad.dataset.s = A.st;
+    set(h, A.st === 'wait' ? t('rfWait') : A.st === 'go' ? t('rfNow') : A.st === 'done' ? t('arcOver') : A.msg);
+    set($('#arcS'), A.st === 'done' ? t('watchTv') : t('rfTry', Math.min(N, A.tries + (A.st === 'res' || A.st === 'early' ? 0 : 1)), N));
+    set(nEl, A.best ? t('rfBest', A.best) : '');
+    if (A.st === 'done') arcSend(A, A.best, true); else if (A.best) arcSend(A, A.best, false);
+  } else if (A.kind === 'stop') {
+    const el = now - A.go, pad = $('#arcPad'), s = A.val != null ? 'done' : el < 0 ? 'wait' : 'run';
+    if (pad && pad.dataset.s !== s) pad.dataset.s = s;
+    set(h, A.val != null ? '\u2713' : el < 0 ? t('rfWait') : el < 2000 ? fmtSec(el).replace(' s', '') : '?');
+    set($('#arcS'), A.val != null ? t('stopSet') : el < 0 ? '' : t('stopTap'));
+    if (A.val != null) arcSend(A, A.val, true);
+  } else if (A.kind === 'throw') {
+    const dt = Math.min(60, now - A.last), N = THROW_N, mk = $('#thMark'), car = $('#thCarrot'), btn = $('#arcBtn'); A.last = now;
+    if (A.hold && now >= A.hold) { A.hold = 0; if (car) car.dataset.s = ''; }
+    if (!A.hold && A.tries < N) A.th += dt / 1000 * (2.6 + 1.1 * A.tries);
+    A.pos = .5 + .5 * Math.sin(A.th);
+    if (mk) mk.style.left = (A.pos * 100).toFixed(1) + '%';
+    set(h, A.hold ? A.msg : A.tries >= N ? t('arcOver') : t('thN', A.tries + 1, N));
+    set(nEl, A.k + ' ' + t('pts'));
+    if (btn) { const off = !!A.hold || A.tries >= N; if (btn.disabled !== off) btn.disabled = off; }
+    if (A.tries >= N && !A.hold) arcSend(A, A.k, true); else if (A.k) arcSend(A, A.k, false);
+  }
+  ARCP.raf = requestAnimationFrame(arcFrame);
+}
+function phArc(e) {
+  const b = e.target.closest('[data-arc]'), A = PH.arc; if (!b || !A || PH.view !== A.kind) return;
+  e.preventDefault(); const now = performance.now(), act = b.dataset.arc;
+  if (act === 'wh' && A.kind === 'whack') {
+    const el = now - A.go, hole = +b.dataset.i; if (el < 0) return;
+    for (let i = A.seq.length - 1; i >= 0; i--) { const s = A.seq[i], t0 = i * WH.step;
+      if (s.h === hole && !A.hit[i] && el >= t0 && el < t0 + WH.show + 120) { A.hit[i] = 1; if (s.m) { A.k = Math.max(0, A.k - 1); buzz([70, 40, 70]); } else { A.k++; buzz(12); } break; } }
+  } else if (act === 'tap' && A.kind === 'tug') {
+    if (!A.mine || now < A.go || now > A.go + TUG_DUR) return;
+    A.k++; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); if (A.k % 10 === 0) buzz(15);
+  } else if (act === 'rf' && A.kind === 'reflex') {
+    if (A.st === 'wait') { A.tries++; A.st = 'early'; A.msg = t('rfEarly'); A.at = now + 1100; buzz(160); }
+    else if (A.st === 'go') { const ms = Math.round(now - A.t1); A.tries++; if (ms >= 90 && (!A.best || ms < A.best)) A.best = ms; A.st = 'res'; A.msg = ms + ' ms'; A.at = now + 1100; buzz(25); }
+  } else if (act === 'st' && A.kind === 'stop') {
+    const el = now - A.go; if (el < 150 || A.val != null) return; A.val = Math.round(el); buzz(30);
+  } else if (act === 'th' && A.kind === 'throw') {
+    if (A.hold || A.tries >= THROW_N) return;
+    const d = Math.abs(A.pos - .5) * 2, pts = d <= .07 ? 100 : Math.round(100 * Math.max(0, 1 - d * 1.15)), car = $('#thCarrot');
+    A.tries++; A.k += pts; A.msg = t(pts >= 72 ? 'thHit' : pts >= 35 ? 'thNear' : 'thMiss') + ' +' + pts; A.hold = now + 1000;
+    if (car) car.dataset.s = pts >= 72 ? 'in' : 'miss'; buzz(pts >= 72 ? [30, 40, 60] : 40);
+  }
+}
 function phHop(e) {
   const b = e.target.closest('[data-hop]'); if (!b || PH.view !== 'dash') return;
   e.preventDefault();
@@ -1337,7 +1536,7 @@ function phBoot() {
   const was = (store.get('hopquiz.in') || '').split('|');
   if (!PH.joined && PH.nm && PH.b != null && was[0] && was[0] === inKey() && Date.now() - (+was[1] || 0) < 3 * 3600e3) PH.joined = true;
   applyStatic();
-  $('#ph').hidden = false; $('#ph').addEventListener('click', phClick); $('#ph').addEventListener('pointerdown', phHop);
+  $('#ph').hidden = false; $('#ph').addEventListener('click', phClick); $('#ph').addEventListener('pointerdown', phHop); $('#ph').addEventListener('pointerdown', phArc);
   $('#ph').addEventListener('pointerdown', phLight); $('#ph').addEventListener('pointermove', phLight);
   $('#ph').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'codeIn') { e.preventDefault(); const b = document.querySelector('[data-act=code]'); if (b) b.click(); } });
   phNet(); phSync(); PH.iv = setInterval(phSync, 150);

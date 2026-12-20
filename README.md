@@ -21,7 +21,8 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 
 - Quiz rounds: vote on a category, play a trick on a rival, answer fast
 - Picture rounds: a blurred, zoomed-in picture sharpens while the clock runs (52 pictures in each language)
-- Six mini-games: put in order, match the pairs, true or false, closest guess, a tapping race and Top five (eight names on the phone, pick the five that really are in the top five; 200 points a hit and a bonus for all five), with about 35 to 40 sets each for ordering and guessing and 20 to 30 for pairs and true or false
+- Eleven mini-games. Six quiz ones: put in order, match the pairs, true or false, closest guess, a tapping race and Top five (eight names on the phone, pick the five that really are in the top five; 200 points a hit and a bonus for all five), with about 35 to 40 sets each for ordering and guessing and 20 to 30 for pairs and true or false
+- Five arcade ones, scored on the phone itself so network lag does not matter: Carrot patch (tap the carrots popping out of nine burrows, not the mole), Quick paws (tap when the phone turns gold; three tries, best time counts), Tug of war (two random teams tap to pull the flag; needs at least two phones), Stopwatch (the clock hides after two seconds; stop it on the target) and Carrot toss (stop the marker in the green, three throws). Places 1 to 4 earn 1000, 800, 650 and 550 points; a winning tug team gets 900 each
 - The TV browser remembers what has already been played, so questions and sets do not come back until the whole deck has been used
 - Sixteen categories in each language, including video games, the 1990s, the 2000s and the human body
 - Each category has its own background tune
@@ -60,6 +61,7 @@ It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pa
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.4 - five arcade mini-games: Carrot patch, Quick paws, Tug of war, Stopwatch, Carrot toss
 - 1.3.2 - every bunny's animations rebuilt at higher resolution
 - 1.3 - finale to 50 steps; smaller bonus for a run of right answers (+20 a step, up to +100); sharper host and Disco Clover animations; Christmas ordering sets now follow the calendar
 - 1.2.1 - TVs that can show only one film at a time: the background film is unloaded before the intro and the winner's film, so those are no longer an empty frame
