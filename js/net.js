@@ -46,8 +46,9 @@ function roomJoin(room) {
 }
 
 /* ---------- Website: peer-to-peer ---------- */
-function peerHost(onChange) {
-  const H = { code: (mem.get('hopquiz.code') || '').match(/^[A-Z]{4}$/) ? mem.get('hopquiz.code') : mkCode(), st: 'wait', map: new Map(), last: null, peer: null };
+/* keep: reuse the stored room code (a game is being resumed after a reload); otherwise every load gets a new one. */
+function peerHost(onChange, keep) {
+  const H = { code: keep && (mem.get('hopquiz.code') || '').match(/^[A-Z]{4}$/) ? mem.get('hopquiz.code') : mkCode(), st: 'wait', map: new Map(), last: null, peer: null };
   function open() {
     H.st = 'wait'; mem.set('hopquiz.code', H.code);
     let peer;

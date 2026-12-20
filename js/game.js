@@ -23,7 +23,7 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, reveal: 8.5, climb: 15 };
-const TOP = 12, MAXP = 8, FINAL_MAX = 9, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
+const TOP = 20, HEAD = 10, MAXP = 8, FINAL_MAX = 12, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
 const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash'];
 /* Looping music beds and their volumes. */
 const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .42, gala: .4 };
@@ -62,7 +62,7 @@ const FXQ = (() => {
       if (t - t0 >= 3000) {
         const fps = n * 1000 / (t - t0); t0 = t; n = 0;
         slow = fps < 24 ? slow + 1 : 0;
-        if (slow >= 2) { q.lite = true; root.classList.add('lowfx'); set('lite'); return; }
+        if (slow >= 2) { q.lite = true; root.classList.add('lowfx'); set('lite'); if (q.onLite) q.onLite(); return; }
       }
       requestAnimationFrame(tick);
     };
@@ -104,7 +104,8 @@ function miniPoints(k, ms, durMs) { return 250 * k + (k === 4 ? Math.round(250 *
 function tfPoints(k, ms, durMs) { return 150 * k + (k === 6 ? Math.round(100 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
 function rankPoints(rank, table, rest) { return rank <= table.length ? table[rank - 1] : rest; }
 function streakBonus(n) { return n >= 2 ? Math.min(250, 50 * (n - 1)) : 0; }
-function headStart(score, best) { return best > 0 ? Math.round(4 * score / best) : 0; }
+/* The finale: the points leader starts halfway up the hill, everyone else in proportion to their points. */
+function headStart(score, best) { return best > 0 ? Math.round(HEAD * score / best) : 0; }
 function buildSeq(n) {
   const minis = []; while (minis.length < n) { const more = shuffle(MINIS); if (minis.length && more[0] === minis[minis.length - 1]) more.push(more.shift()); minis.push(...more); }
   const pat = ['quiz', 'mini', 'quiz', 'pic', 'quiz', 'mini'], seq = []; let mi = 0;
@@ -125,9 +126,15 @@ function guardPage() {
   document.addEventListener('gesturechange', stop, { passive: false });
   document.addEventListener('dblclick', stop, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  let last = 0;
-  document.addEventListener('touchend', e => { const now = Date.now(), tag = e.target && e.target.tagName;
-    if (now - last < 320 && tag !== 'INPUT') e.preventDefault(); last = now; }, { passive: false });
+  /* A second tap within 320 ms would be a double tap (zoom). It is cancelled, and passed on as a click
+     by hand, so that quick tapping still counts every tap. */
+  let last = 0, sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { const p = e.touches && e.touches[0]; if (p) { sx = p.clientX; sy = p.clientY; } }, { passive: true });
+  document.addEventListener('touchend', e => { const now = Date.now(), el = e.target, tag = el && el.tagName;
+    if (now - last < 320 && tag !== 'INPUT') { e.preventDefault();
+      const p = e.changedTouches && e.changedTouches[0];
+      if (p && !(e.touches && e.touches.length) && Math.abs(p.clientX - sx) < 14 && Math.abs(p.clientY - sy) < 14 && el && typeof el.click === 'function') el.click(); }
+    last = now; }, { passive: false });
   document.addEventListener('contextmenu', e => { if (!(e.target && e.target.tagName === 'INPUT')) e.preventDefault(); });
   addEventListener('beforeunload', e => {
     const busy = mode === 'tv' ? TV.P.size && !['lobby', 'end'].includes(TV.G.ph) : mode === 'phone' && PH.joined && PH.G && !['lobby', 'end'].includes(PH.G.ph);
@@ -143,26 +150,111 @@ const TV = { G: { v: 0, ph: 'lobby', n: 0, r: 0, rt: LEN.l, fin: false, dur: 0, 
   sound: false, muted: false, voice: true, fcount: 0, tick: null, music: 'lobby', barN: -1, host: '', lastSec: -1, cd: '' };
 const AUD = {};
 
-function sfx(k) { if (!TV.sound || !AUD[k]) return; try { AUD[k].currentTime = 0; AUD[k].play().catch(() => {}); } catch {} }
-function music(k) {
+/* ---- sound ----
+   Everything is mixed in one Web Audio output. Many TV browsers can play only one <audio> element at a time,
+   which silenced the music and cut voices off; mixing the sound here avoids that.
+   Where Web Audio is missing, plain <audio> elements are used instead. */
+const SFX = ['correct', 'wrong', 'splat', 'fanfare', 'boing', 'drumroll'];
+const SND = { ac: null, ok: false, buf: new Map(), wait: new Map(), tr: {}, pos: {}, out: null, bus: null };
+function sndInit() {
+  if (SND.ac) { try { if (SND.ac.state !== 'running') SND.ac.resume(); } catch {} return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC && window.fetch) try {
+    const ac = SND.ac = new AC();
+    SND.out = ac.createGain(); SND.out.connect(ac.destination);
+    SND.bus = ac.createGain(); SND.bus.connect(SND.out);            // music; dips while the host speaks
+    SND.ok = true; if (ac.state !== 'running') ac.resume();
+    document.addEventListener('visibilitychange', () => { try { if (!document.hidden && ac.state !== 'running') ac.resume(); } catch {} });
+    for (const k of SFX) sndLoad('audio/' + k + '.mp3', true).catch(() => {});
+  } catch { SND.ok = false; }
+  if (!SND.ok && !AUD.correct) {
+    for (const k of SFX) { const a = new Audio('audio/' + k + '.mp3'); a.preload = 'auto'; AUD[k] = a; }
+    for (const k of Object.keys(MUS)) { const a = new Audio('audio/' + k + '.mp3'); a.preload = 'auto'; a.loop = true; a.volume = 0; AUD[k] = a; }
+  }
+}
+function sndLoad(url, keep) {
+  if (SND.buf.has(url)) return Promise.resolve(SND.buf.get(url));
+  if (SND.wait.has(url)) return SND.wait.get(url);
+  const p = fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => { try { const q = SND.ac.decodeAudioData(ab, res, rej); if (q && q.catch) q.catch(rej); } catch (e) { rej(e); } }))
+    .then(b => { SND.wait.delete(url); if (keep) SND.buf.set(url, b); return b; }, e => { SND.wait.delete(url); throw e; });
+  SND.wait.set(url, p); return p;
+}
+/* Plays one clip. Returns a handle with stop(); onend runs once, also when the clip could not be played. */
+function sndPlay(url, vol, onend, keep) {
+  const h = { off: false, src: null, stop() { h.off = true; try { if (h.src) h.src.stop(); } catch {} } };
+  const end = () => { if (onend) { const f = onend; onend = null; f(); } };
+  sndLoad(url, keep).then(b => {
+    if (h.off || !TV.sound) return end();
+    const ac = SND.ac, src = h.src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = b; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(SND.out);
+    src.onended = end; src.start();
+  }).catch(end);
+  return h;
+}
+const MUSIC_URL = /audio\/(lobby|lobby2|xmas|think|mini|dash|fin|gala)\.mp3$/;
+function sndMusic() {
+  const ac = SND.ac, want = TV.sound ? TV.music : null, now = ac.currentTime;
+  for (const k of Object.keys(SND.tr)) if (k !== want) { const tr = SND.tr[k]; delete SND.tr[k];
+    SND.pos[k] = (tr.off + now - tr.at) % tr.src.buffer.duration;          // come back where it left off
+    try { tr.g.gain.cancelScheduledValues(now); tr.g.gain.setValueAtTime(tr.g.gain.value, now); tr.g.gain.linearRampToValueAtTime(0, now + .6); tr.src.stop(now + .65); } catch {} }
+  if (!want || SND.tr[want] || !MUS[want]) return;
+  const url = 'audio/' + want + '.mp3';
+  sndLoad(url, true).then(b => {
+    if (TV.music !== want || !TV.sound || SND.tr[want]) return;
+    const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime, off = (SND.pos[want] || 0) % b.duration;
+    src.buffer = b; src.loop = true; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MUS[want], t0 + .6);
+    src.connect(g); g.connect(SND.bus); src.start(0, off); SND.tr[want] = { src, g, at: t0, off };
+    /* Decoded music is large, so only the tracks likely to return soon stay in memory. */
+    const keep = new Set([url, 'audio/' + bed() + '.mp3', 'audio/think.mp3']);
+    for (const u of [...SND.buf.keys()]) if (MUSIC_URL.test(u) && !keep.has(u)) SND.buf.delete(u);
+  }).catch(() => {});
+}
+function sfx(k) {
+  if (!TV.sound) return;
+  if (SND.ok) return void sndPlay('audio/' + k + '.mp3', 1, null, true);
+  if (AUD[k]) try { AUD[k].currentTime = 0; AUD[k].play().catch(() => {}); } catch {}
+}
+/* Music: one track is wanted at a time. Tracks fade in and out over about half a second instead of
+   stopping dead, and all of them dip while the host speaks. */
+const MIX = { lv: {}, dk: 1, dkWant: 1, t: null };
+function mixStep() {
+  let moving = false;
+  if (Math.abs(MIX.dk - MIX.dkWant) > .02) { MIX.dk += (MIX.dkWant - MIX.dk) * .3; moving = true; } else MIX.dk = MIX.dkWant;
   for (const m of Object.keys(MUS)) { const a = AUD[m]; if (!a) continue;
-    if (m === k && TV.sound) a.play().catch(() => {}); else a.pause(); }
-  TV.music = k;
+    const want = TV.sound && TV.music === m ? 1 : 0, cur = MIX.lv[m] || 0;
+    const next = Math.abs(want - cur) <= .1 ? want : cur + (want > cur ? .1 : -.1);
+    MIX.lv[m] = next; if (next !== want) moving = true;
+    try { a.volume = Math.max(0, Math.min(1, MUS[m] * next * MIX.dk)); } catch {}
+    if (want && a.paused) a.play().catch(() => {});
+    if (!want && next === 0 && !a.paused) a.pause();
+  }
+  if (!moving && MIX.t) { clearInterval(MIX.t); MIX.t = null; }
+}
+function mixKick() { if (!MIX.t) MIX.t = setInterval(mixStep, 50); mixStep(); }
+function music(k) { TV.music = k; if (SND.ok) sndMusic(); else mixKick(); }
+function duck(on) {
+  if (SND.ok) { try { SND.bus.gain.setTargetAtTime(on ? .3 : 1, SND.ac.currentTime, .08); } catch {} return; }
+  MIX.dkWant = on ? .3 : 1; mixKick();
 }
 function bed() { return TV.G.pk === 'x' && D().x ? 'xmas' : TV.bedTrack || 'lobby'; }
 function later(ms, f) { const n = TV.G.n; setTimeout(() => { if (TV.G.n === n) f(); }, ms); }
 /* Each bunny has its own voice: a hello, two cheers, two groans and a winner's line. */
 function bsay(b, key) {
   const set = (D().bv || [])[b]; if (!set || !set[key]) return '';
-  if (TV.sound) { try { const a = new Audio('audio/bv/' + LG + '/b' + b + '_' + key + '.mp3'); a.volume = .95; a.play().catch(() => {}); } catch {} }
+  const url = 'audio/bv/' + LG + '/b' + b + '_' + key + '.mp3';
+  if (TV.sound) quiet(() => { if (!TV.sound) return;
+    if (SND.ok) sndPlay(url, .95); else try { const a = new Audio(url); a.volume = .95; a.play().catch(() => {}); } catch {} });
   return set[key];
 }
+/* A bunny waits (up to about four seconds) for the host to finish, so two voices don't talk over each other. */
+function quiet(f, n) { if (!TV.voOn || (n | 0) > 26) return f(); setTimeout(() => quiet(f, (n | 0) + 1), 150); }
 function hostLobby() { host(TV.G.pk === 'x' && D().x ? 'xmas' : 'lobby'); }
 /* Small synthesised blips for the countdown and the score counters. */
 function beep(freq, dur, vol, type) {
   if (!TV.sound) return;
   try {
-    const ac = TV.ac || (TV.ac = new (window.AudioContext || window.webkitAudioContext)());
+    const ac = SND.ac || TV.ac || (TV.ac = new (window.AudioContext || window.webkitAudioContext)());
     if (ac.state === 'suspended') ac.resume();
     const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
     o.type = type || 'triangle'; o.frequency.value = freq; g.gain.setValueAtTime(vol || .08, now); g.gain.exponentialRampToValueAtTime(.0001, now + dur);
@@ -171,19 +263,33 @@ function beep(freq, dur, vol, type) {
 }
 /* The host speaks in recorded clips. Each group is played in shuffled order, so lines don't repeat back to back. */
 function voice(key) {
-  if (!TV.voice || !TV.sound) return;
-  const a = TV.vo || (TV.vo = new Audio());
-  const duck = on => { for (const m of Object.keys(MUS)) if (AUD[m]) AUD[m].volume = on ? MUS[m] * .3 : MUS[m]; };
-  a.onended = a.onerror = a.onpause = () => duck(false);
-  try { a.src = D().dir + key + '.mp3'; duck(true); a.play().catch(() => duck(false)); } catch { duck(false); }
+  if (!TV.voice || !TV.sound) return say(D().vo[key]);
+  /* A line that is still being spoken is allowed to finish; the newest waiting line follows it. */
+  if (TV.voOn && Date.now() - TV.voAt < 12000) { TV.voNext = { key, at: Date.now() }; return; }
+  voPlay(key);
 }
-function hush() { try { if (TV.vo) TV.vo.pause(); } catch {} }
+function voPlay(key) {
+  let fin = false; const url = D().dir + key + '.mp3', done = () => {
+    if (fin) return; fin = true;
+    TV.voOn = false; const q = TV.voNext; TV.voNext = null;
+    if (q && Date.now() - q.at < 3500 && TV.voice && TV.sound) voPlay(q.key); else duck(false); };
+  TV.voNext = null; TV.voOn = true; TV.voAt = Date.now(); TV.voKill = () => { fin = true; }; say(D().vo[key]); duck(true);
+  if (SND.ok) { TV.voH = sndPlay(url, 1, done); return; }
+  const a = TV.vo || (TV.vo = new Audio());
+  a.onended = a.onerror = done; a.onpause = () => { if (!a.ended && !fin) { fin = true; TV.voOn = false; duck(false); } };
+  try { a.src = url; const p = a.play(); if (p && p.catch) p.catch(done); } catch { done(); }
+}
+function hush() {
+  TV.voNext = null; TV.voOn = false; if (TV.voKill) TV.voKill();
+  if (TV.voH) { TV.voH.stop(); TV.voH = null; }
+  try { if (TV.vo) TV.vo.pause(); } catch {}
+  duck(false);
+}
 function host(group) {
   const VO = D().vo, all = Object.keys(VO).filter(k => k.replace(/\d+$/, '') === group); if (!all.length) return;
   TV.bag = TV.bag || {}; const bk = LG + group;
   if (!TV.bag[bk] || !TV.bag[bk].length) TV.bag[bk] = shuffle(all);
-  const key = TV.bag[bk].pop();
-  say(VO[key]); voice(key);
+  voice(TV.bag[bk].pop());
 }
 function say(text) { const el = $('#hostSay'); if (el) { el.textContent = text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
 function hostPose(state) { if (TV.host === state) return; TV.host = state; const im = $('#hostImg'); im.classList.remove('fb'); im.dataset.fb = 'img/host.webp'; im.src = 'anim/host_' + state + '.webp'; }
@@ -430,7 +536,7 @@ function tvClimb() {
   const best = Math.max(0, ...tvPlayers().map(p => p.s));
   for (const p of TV.P.values()) { p.st = headStart(p.s, best); p.d = 0; p.hit = ''; p.ch = null; }
   TV.fcount = 0;
-  const hv = $('#bgHill'); if (!still) { if (!hv.src) hv.src = 'vid/hill.mp4'; hv.play().catch(() => {}); }
+  bgSync();
   sfx('drumroll'); wipe(); music('fin'); tvPhase('climb', SEC.climb); host('climb');
 }
 /* Before the winner is crowned: up to four special awards, worked out from how the game went. */
@@ -444,6 +550,7 @@ function tvGala() {
     if (!w) continue; got.add(w.id); list.push({ k, id: w.id, v: best });
   }
   if (!list.length) return tvEnd();
+  const lead = ranking()[0]; if (lead && !still) { try { fetch('vid/win_b' + lead.b + '.mp4').catch(() => {}); } catch {} }   // warm the cache for the winner's film
   G.aw = list; TV.say = null; music('gala'); wipe(); tvPhase('gala', 3.5 + 3.4 * list.length); host('gala');
   list.forEach((a, i) => later(2200 + 3400 * i, () => { const p = TV.P.get(a.id); sfx('correct'); if (p) bsay(p.b, pick(['c1', 'c2'])); burstAt(document.querySelector(`#tvMain .aw[data-i="${i}"]`), 50, 1.1); }));
 }
@@ -451,6 +558,19 @@ function tvEnd() {
   const G = TV.G; G.win = (ranking()[0] || {}).id || '';
   music(null); sfx('fanfare'); wipe(); tvPhase('end', 0); host('end'); rain(220); burst(.3, .45, 120, 1.6); flash('y');
   later(3200, () => { const w = TV.P.get(G.win), el = $('#winSay'); if (w && el) { el.textContent = bsay(w.b, 'win'); el.classList.add('pop'); } });
+  winParty();
+}
+/* The winner's film is started by hand; if this screen cannot play it, the winner's cheering cut-out
+   takes its place. Confetti keeps coming for a while either way. */
+function winParty() {
+  const n = TV.G.n, v = document.querySelector('.winfilm');
+  if (v && !still) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {});
+    v.addEventListener('timeupdate', () => { if (v.currentTime > .3) { const box = document.querySelector('.winshow'); if (box) box.classList.remove('nofilm'); } }); }
+  later(2600, () => { const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow');
+    if (box && (!f || still || f.paused || f.currentTime < .25)) box.classList.add('nofilm'); });
+  let k = 0; const iv = setInterval(() => {
+    if (TV.G.n !== n || ++k > 16) return clearInterval(iv);
+    burst(.15 + Math.random() * .7, .15 + Math.random() * .3, 46, 1.25); }, 2600);
 }
 function tvLobby() {
   const G = TV.G; G.fin = false; G.r = 0; delete G.win; clearRound(); resetScores();
@@ -605,7 +725,7 @@ const VIEW = {
   end(G) {
     const r = ranking(), w = TV.P.get(G.win) || r[0];
     if (!w) return `<h2 class="big">${esc(t('gameOver'))}</h2>`;
-    return `<div class="endwrap"><div class="winner"><video class="winfilm" src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" ${still ? '' : 'autoplay'} muted loop playsinline></video><h2>${esc(t('wins', w.nm))}</h2><p class="winsay" id="winSay"></p></div>
+    return `<div class="endwrap"><div class="winner"><div class="winshow"><video class="winfilm" src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" ${still ? '' : 'autoplay'} muted loop playsinline></video><span class="wincheer">${anim(w.b, 'cheer')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay" id="winSay"></p></div>
       <div><h2 class="big">${esc(t('standings'))}</h2><ol class="rank">${r.map((p, i) =>
         `<li style="--c:${BUNC[p.b]};animation-delay:${.15 * i}s"><b>${i + 1}</b><span class="mini">${mini(p.b)}</span><span>${esc(p.nm)}</span><b>${p.st}/${TOP} \u00b7 ${num(p.s)} ${esc(t('pts'))}</b></li>`).join('')}</ol>
       <button type="button" class="btn go" data-act="again">${esc(t('again'))}</button></div></div>`;
@@ -684,8 +804,17 @@ function tvStrip() {
     return `<div class="pc ${p.here ? '' : 'away'} ${top === p.id && !G.fin ? 'lead' : ''}" style="--c:${BUNC[p.b]}">${hit}${tick}${fire}<div class="pc-av">${mini(p.b)}</div><div class="pc-nm">${esc(p.nm)}</div><div class="pc-sc">${G.fin ? p.st + '/' + TOP : num(p.s)}</div></div>`;
   }).join('');
 }
+/* Many TVs can decode only one film at a time, so at most one background film runs,
+   and none while the intro or the winner's film is on, or in light-effects mode. */
+function bgSync() {
+  const G = TV.G, off = still || FXQ.lite || G.ph === 'end' || G.ph === 'intro', want = off ? '' : G.fin ? 'bgHill' : 'bgStage';
+  for (const id of ['bgStage', 'bgHill']) { const v = $('#' + id); if (!v) continue;
+    if (id === want) { if (!v.getAttribute('src')) v.src = id === 'bgHill' ? 'vid/hill.mp4' : 'vid/stage.mp4'; if (v.paused) v.play().catch(() => {}); }
+    else if (!v.paused) v.pause(); }
+}
 function tvRender() {
   const G = TV.G, tv = $('#tv');
+  bgSync();
   tv.dataset.ph = G.ph; tv.dataset.kind = G.kind || ''; tv.classList.toggle('fin', !!G.fin); tv.classList.toggle('xmas', G.pk === 'x');
   $('#tvRound').textContent = G.ph === 'lobby' || G.ph === 'intro' ? '' : G.ph === 'end' ? t('finalResult') : G.ph === 'gala' ? t('galaTitle') : G.ph === 'climb' ? t('finale')
     : G.fin ? t('hillQ', TV.fcount) : t('roundOf', G.r, G.rt);
@@ -711,7 +840,7 @@ function drawQR() {
 }
 function soundOn() {
   TV.needTap = false;
-  if (TV.sound || TV.muted) return; TV.sound = true;
+  if (TV.sound || TV.muted) return; TV.sound = true; sndInit();
   const v = $('#filmV'); if (v) v.muted = false;
   if (TV.G.ph !== 'end' && TV.G.ph !== 'intro') music(TV.music || bed());
   if (TV.G.ph === 'lobby') hostLobby();
@@ -740,18 +869,14 @@ function tvClick(e) {
 function tvNet() {
   if (net) return;
   if (onClaude) { if (room) net = window.HopNet.roomHost(room); }
-  else net = window.HopNet.peerHost(() => { if (mode === 'tv' && TV.G.ph === 'lobby') tvRender(); });
+  else net = window.HopNet.peerHost(() => { if (mode === 'tv' && TV.G.ph === 'lobby') tvRender(); }, !!TV.keepCode);
   if (net) tvPush();
 }
 function tvBoot() {
-  for (const k of ['correct', 'wrong', 'splat', 'fanfare', 'boing', 'drumroll']) { const a = new Audio('audio/' + k + '.mp3'); a.preload = 'auto'; AUD[k] = a; }
-  for (const k of Object.keys(MUS)) { const a = new Audio('audio/' + k + '.mp3'); a.preload = k === 'lobby' || k === 'think' ? 'auto' : 'none'; a.loop = true; a.volume = MUS[k]; AUD[k] = a; }
   if (store.get('hopquiz.pk') === 'x') TV.G.pk = 'x';
   const len = store.get('hopquiz.len'); if (LEN[len]) { TV.G.len = len; TV.G.rt = LEN[len]; }
-  const back = tvRestore(); applyStatic(); TV.needTap = back;
+  const back = tvRestore(); applyStatic(); TV.needTap = back; TV.keepCode = back;
   $('#tv').hidden = false; $('#tv').addEventListener('click', e => { if (TV.needTap) soundOn(); tvClick(e); });
-  if (!still) { const bg = $('#bgStage'); bg.src = 'vid/stage.mp4'; bg.play().catch(() => {}); }
-  if (back && TV.G.fin && !still) { const hv = $('#bgHill'); hv.src = 'vid/hill.mp4'; hv.play().catch(() => {}); }
   addEventListener('keydown', e => { const me = TV.P.get('local'); if (!me) return;
     if (TV.G.ph === 'dash' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); if (!e.repeat) localHop(); return; }
     if (TV.G.ph !== 'ask') return;
@@ -759,6 +884,7 @@ function tvBoot() {
     if (i >= 0 && tvAct(me, { k: 'ans', c: i }) === true) { tvPush(); tvStrip(); } });
   TV.music = back ? null : bed();
   tvNet(); if (!back) hostLobby(); tvPush(); tvRender();
+  FXQ.onLite = bgSync;
   TV.tick = setInterval(tvTick, 200);
 }
 
@@ -875,11 +1001,11 @@ const PV = {
     const S = PH.sab, locked = PH.sel != null;
     const btns = o.map((x, i) => { x = String(x);
       const txt = S.n && !locked ? masked(x, S.n[i]) : x;
-      const mush = S.m && S.m[i] > 0 && !locked ? `<span class="mush" data-act="mush" data-i="${i}" style="transform:scale(${.55 + S.m[i] * .1125})"><img src="img/mush.webp" alt="${esc(t('mushAlt'))}"></span>` : '';
+      const mush = S.m && S.m[i] > 0 && !locked ? `<span class="mush" data-act="mush" data-i="${i}" style="${mushStyle(S.m[i])}"><img src="img/mush.webp" alt="${esc(t('mushAlt'))}"></span>` : '';
       return `<button type="button" class="opt o${i} ${locked ? (PH.sel === i ? 'picked' : 'faded') : ''}" data-act="ans" data-i="${i}" ${locked ? 'disabled' : ''}><span class="let">${LET[i]}</span><span class="txt" id="pt${i}">${esc(txt)}</span>${mush}</button>`; }).join('');
     const ice = S.f > 0 && !locked ? `<button type="button" class="ice" data-act="ice"><img src="img/frost.webp" alt=""><span>${esc(t('frozen'))} <span id="iceN">${S.f}</span></span></button>` : '';
     return `${locked ? '' : `<div class="pbar" style="--dur:${+G.dur || SEC.ask}s"></div>`}<div class="icewrap" id="ansWrap"><div class="stack">${btns}</div>${ice}</div>
-      <p class="lead">${esc(locked ? t('lockedIn') : G.q && G.q.img ? t('watchPic') : t('tapAnswer'))}</p>`;
+      <p class="lead" id="askLead">${esc(askLead(G))}</p>`;
   },
   sort(G) {
     const it = (G.mg && G.mg.it) || [], locked = PH.sel != null;
@@ -960,6 +1086,14 @@ function phRender(fresh) {
   }, 650);
 }
 /* After a trick is cleared, answers stay locked for a moment so a leftover tap can't pick one by accident. */
+function mushStyle(m) { return `transform:scale(${(.22 + m * .195).toFixed(3)});opacity:${(.7 + m * .075).toFixed(2)}`; }
+function askLead(G) { const S = PH.sab || {};
+  if (PH.sel != null) return t('lockedIn');
+  if (S.f > 0) return t('iceHint');
+  if (S.m && S.m.some(v => v > 0)) return t('mushHint');
+  return G && G.q && G.q.img ? t('watchPic') : t('tapAnswer'); }
+function setLead() { const el = $('#askLead'); if (el) el.textContent = askLead(PH.G); }
+function kick(el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
 function guard(ms) { PH.guard = Date.now() + ms; const w = $('#ansWrap'); if (w) { w.classList.add('guard'); setTimeout(() => { if (Date.now() >= PH.guard - 20) w.classList.remove('guard'); }, ms); } }
 function phHop(e) {
   const b = e.target.closest('[data-hop]'); if (!b || PH.view !== 'dash') return;
@@ -990,8 +1124,8 @@ function phClick(e) {
   if (act === 'back') { PH.stage = 0; return phRender(); }
   if (act === 'skip') { PH.stage = 2; phSend({ n, k: 'pow', c: -1 }); return phRender(); }
   if (act === 'tgt') { PH.stage = 2; phSend({ n, k: 'pow', c: PH.pk, t: b.dataset.id }); buzz(20); return phRender(); }
-  if (act === 'mush') { e.stopPropagation(); const S = PH.sab; if (!S || !S.m) return; S.m[i]--; if (S.m[i] <= 0) { b.remove(); guard(700); } else b.style.transform = `scale(${.55 + S.m[i] * .1125})`; return; }
-  if (act === 'ice') { const S = PH.sab; if (!S) return; S.f--; buzz(10); if (S.f <= 0) { b.classList.add('crack'); guard(900); setTimeout(() => b.remove(), 260); } else $('#iceN').textContent = S.f; return; }
+  if (act === 'mush') { e.stopPropagation(); const S = PH.sab; if (!S || !S.m) return; S.m[i]--; buzz(8); if (S.m[i] <= 0) { b.remove(); guard(700); setLead(); } else { b.style.cssText = mushStyle(S.m[i]); kick(b); } return; }
+  if (act === 'ice') { const S = PH.sab; if (!S) return; if (S.f <= 0) return; S.f--; buzz(10); if (S.f <= 0) { b.classList.add('crack'); guard(900); setTimeout(() => { b.remove(); setLead(); }, 260); } else { $('#iceN').textContent = S.f; b.style.setProperty('--ice', (S.f / 10).toFixed(2)); kick(b); } return; }
   if (act === 'ans' && PH.sel == null) { if (Date.now() < PH.guard) return; PH.sel = i; phSend({ n, k: 'ans', c: i }); buzz(25); return phRender(); }
   if (act === 'sortpick' && PH.sel == null) { const at = PH.pick.indexOf(i); if (at >= 0) PH.pick.splice(at, 1); else if (PH.pick.length < 4) PH.pick.push(i); return phRender(); }
   if (act === 'sortlock' && PH.sel == null && PH.pick.length === 4) { PH.sel = 1; phSend({ n, k: 'sort', c: PH.pick.slice() }); buzz(25); return phRender(); }

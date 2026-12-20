@@ -324,13 +324,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .o0{--bg:var(--a0)}.o1{--bg:var(--a1)}.o2{--bg:var(--a2)}.o3{--bg:var(--a3)}
 .pbar{height:12px;border-radius:12px;background:rgba(255,242,218,.18);overflow:hidden;position:relative}
 .pbar::after{content:"";position:absolute;inset:0;background:var(--carrot);transform-origin:left;animation:drain var(--dur,10s) linear forwards}
-.mush{position:absolute;inset:-6px;display:grid;place-items:center;background:radial-gradient(closest-side,#f08a2b 60%,#d96d12);border-radius:18px;z-index:2;transition:transform .12s,opacity .12s}
+.mush{position:absolute;inset:-6px;display:grid;place-items:center;background:radial-gradient(closest-side,#f08a2b 60%,#d96d12);border-radius:18px;z-index:2;transition:transform .14s cubic-bezier(.3,1.6,.5,1),opacity .14s}
+.mush.hit img{animation:mushhit .18s ease-out}
+@keyframes mushhit{40%{transform:scale(1.12) rotate(4deg)}}
 .mush img{height:120%;width:auto;max-width:none;pointer-events:none}
 .icewrap{position:relative}
 .ice{position:absolute;inset:-6px;z-index:3;border-radius:20px;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:var(--ink);font-family:var(--display);font-size:1.5rem;
   background:linear-gradient(135deg,rgba(214,244,255,.93),rgba(140,214,246,.88) 45%,rgba(226,248,255,.93));backdrop-filter:blur(3px);border:3px solid #fff}
 .ice img{height:96px;width:auto;pointer-events:none}
-.ice:active{transform:scale(.985)}
+.ice{--ice:1;opacity:calc(.6 + var(--ice)*.4)}
+.ice.hit{animation:icehit .14s ease-out}
+@keyframes icehit{40%{transform:scale(.96) rotate(-1.2deg)}}
 .result{font-size:2.6rem}
 .result.yes{color:var(--good)}.result.no{color:var(--bad)}
 .pill{display:inline-block;background:var(--plum-2);border-radius:999px;padding:4px 14px;font-weight:700}
@@ -448,7 +452,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .pc-fire{position:absolute;top:2.5em;right:-.5em;color:var(--ink);font-family:var(--display);font-size:.9em;border-radius:1em;padding:0 .5em}
 .pc-tick{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
 .rank li{animation:rise .5s both}
-.winfilm{animation:spinin .8s cubic-bezier(.3,1.3,.5,1) both}
+.winshow{position:relative;display:grid;animation:spinin .8s cubic-bezier(.3,1.3,.5,1) both}
+.winshow .winfilm{animation:winbob 1.1s ease-in-out .9s infinite alternate}
+@keyframes winbob{from{transform:rotate(-1.4deg) translateY(.2em)}to{transform:rotate(1.4deg) translateY(-.5em)}}
+.wincheer{position:absolute;left:50%;bottom:-.4em;transform:translateX(-50%);display:none;pointer-events:none}
+.wincheer img{height:17em;width:auto;max-width:none;animation:winhop .55s ease-in-out infinite alternate}
+@keyframes winhop{to{transform:translateY(-1.4em)}}
+.winshow.nofilm .wincheer{display:block}
+.winshow.nofilm .winfilm{filter:brightness(.55)}
+.lowfx .winshow .winfilm,.lowfx .wincheer img{animation-iteration-count:infinite!important}
 /* phone */
 .ph-main.enter>*{animation:phin .28s ease-out both}
 @keyframes phin{from{transform:translateY(10px);opacity:0}}
@@ -634,6 +646,7 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 <script src="js/extras2.js"></script>
 <script src="js/pl.js"></script>
 <script src="js/pl2.js"></script>
+<script src="js/cats2.js"></script>
 <script src="js/xmas.js"></script>
 <script src="js/bunnyvoice.js"></script>
 <script src="js/voice.js"></script>
