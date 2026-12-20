@@ -55,7 +55,7 @@ window.HOP_VO_PL = {
   "perf2": "Bezb\u0142\u0119dnie! Kto\u015b tu si\u0119 uczy\u0142.",
   "mrev1": "A tak to powinno wygl\u0105da\u0107.",
   "mrev2": "Blisko. No, prawie blisko.",
-  "climb1": "Witajcie na Marchewkowej G\u00f3rze! Za punkty dostajecie fory na starcie. Dobra odpowied\u017a to dwa stopnie w g\u00f3r\u0119, a najszybsza to trzy. Kto pierwszy dotrze do z\u0142otej marchewki, wygrywa!",
+  "climb2": "Witajcie na Marchewkowej G\u00f3rze! Za punkty dostajecie fory na starcie. Dobre odpowiedzi nios\u0105 w g\u00f3r\u0119, szybkie jeszcze wy\u017cej, a co pi\u0105te pytanie jest z\u0142ote: stopnie licz\u0105 si\u0119 podw\u00f3jnie! Kto pierwszy dotrze do z\u0142otej marchewki, wygrywa!",
   "fin1": "Teraz liczy si\u0119 ka\u017cdy stopie\u0144!",
   "fin2": "Z\u0142ota marchewka czeka!",
   "end1": "Mamy zwyci\u0119zc\u0119! Uk\u0142ony!",

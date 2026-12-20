@@ -56,7 +56,7 @@ window.HOP_VO = {
   "perf2": "Flawless! Somebunny\u2019s been studying.",
   "mrev1": "Here\u2019s how it should have looked.",
   "mrev2": "Close. Well, close-ish.",
-  "climb1": "Welcome to the Carrot Hill! Your points bought you a head start. Right answers climb two steps, and the fastest climbs three. First bunny to the golden carrot wins!",
+  "climb2": "Welcome to the Carrot Hill! Your points bought you a head start. Right answers climb, fast answers climb more, and every fifth question is golden: double steps! First bunny to the golden carrot wins!",
   "fin1": "Every step counts now!",
   "fin2": "The golden carrot is waiting!",
   "end1": "We have a winner! Take a bow!",

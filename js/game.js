@@ -21,12 +21,15 @@ const POW = [{ k: 'm', img: 'mush' }, { k: 'f', img: 'frost' }, { k: 'n', img: '
 const MINIS = ['sort', 'match', 'tf', 'guess', 'dash'];
 const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess: 'guesst', dash: 'dasht' };
 const LEN = { s: 8, m: 16, l: 24 };
+/* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
+   The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.1';
 /* Seconds for each decision. */
-const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, reveal: 8.5, climb: 15 };
-const TOP = 20, HEAD = 10, MAXP = 8, FINAL_MAX = 12, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
+const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, reveal: 8.5, climb: 17 };
+const TOP = 40, HEAD = 16, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 18, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
 const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash'];
 /* Looping music beds and their volumes. */
-const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .42, gala: .4 };
+const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .6, gala: .4 };
 /* Every category has its own tune, played from the moment it is chosen until the answer is revealed. */
 for (const c of ['hole', 'patch', 'hist', 'wild', 'star', 'globe', 'screen', 'odd', 'music', 'sport', 'tech', 'myth']) MUS['c_' + c] = .38;
 /* Special awards: [name, player statistic, smallest value that earns it]. */
@@ -95,6 +98,7 @@ const ICP = {
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const chip = (act, icon, label, on) => `<button type="button" class="btn quiet chip ${on === true ? 'on' : ''}" data-act="${act}">${ic(icon)}<span>${esc(label)}</span>${on == null ? '' : '<i class="lamp"></i>'}</button>`;
 function applyStatic() {
+  showVersion();
   document.documentElement.lang = LG;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-lang]').forEach(el => el.classList.toggle('on', el.dataset.lang === LG));
@@ -106,7 +110,9 @@ function miniPoints(k, ms, durMs) { return 250 * k + (k === 4 ? Math.round(250 *
 function tfPoints(k, ms, durMs) { return 150 * k + (k === 6 ? Math.round(100 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
 function rankPoints(rank, table, rest) { return rank <= table.length ? table[rank - 1] : rest; }
 function streakBonus(n) { return n >= 2 ? Math.min(250, 50 * (n - 1)) : 0; }
-/* The finale: the points leader starts halfway up the hill, everyone else in proportion to their points. */
+/* The finale: the points leader starts on step HEAD of TOP, everyone else in proportion to their points.
+   A right answer climbs 2; the fastest right answer climbs 2 more and the second fastest 1 more; anyone
+   TAIL_GAP or more steps behind the leader gets a tailwind of 1; every GOLD_EVERY-th question counts double. */
 function headStart(score, best) { return best > 0 ? Math.round(HEAD * score / best) : 0; }
 function buildSeq(n) {
   const minis = []; while (minis.length < n) { const more = shuffle(MINIS); if (minis.length && more[0] === minis[minis.length - 1]) more.push(more.shift()); minis.push(...more); }
@@ -148,7 +154,7 @@ function stayAwake() { try { if (navigator.wakeLock && (!wake || wake.released))
 function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch {} }
 
 /* ================= TV ================= */
-const TV = { G: { v: 0, ph: 'lobby', n: 0, r: 0, rt: LEN.l, fin: false, dur: 0, lg: LG, len: 'l', pk: 'c' }, P: new Map(), deck: {}, seq: [], cur: null, end: 0, t0: 0, rush: false,
+const TV = { G: { v: 0, ph: 'lobby', n: 0, r: 0, rt: LEN.l, fin: false, dur: 0, lg: LG, len: 'm', pk: 'c' }, P: new Map(), deck: {}, deckN: {}, seq: [], cur: null, end: 0, t0: 0, rush: false,
   sound: false, muted: false, voice: true, fcount: 0, tick: null, music: 'lobby', barN: -1, host: '', lastSec: -1, cd: '' };
 const AUD = {};
 
@@ -209,7 +215,7 @@ function sndMusic() {
     src.buffer = b; src.loop = true; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MUS[want], t0 + .6);
     src.connect(g); g.connect(SND.bus); src.start(0, off); SND.tr[want] = { src, g, at: t0, off };
     /* Decoded music is large, so only the tracks likely to return soon stay in memory. */
-    const keep = new Set([url, 'audio/' + bed() + '.mp3', 'audio/think.mp3']);
+    const keep = new Set([url, 'audio/' + bed() + '.mp3', 'audio/think.mp3', 'audio/fin.mp3']);
     for (const u of [...SND.buf.keys()]) if (isMusic(u) && !keep.has(u)) SND.buf.delete(u);
   }).catch(() => {});
 }
@@ -237,8 +243,9 @@ function mixStep() {
 function mixKick() { if (!MIX.t) MIX.t = setInterval(mixStep, 50); mixStep(); }
 function music(k) { TV.music = k; if (SND.ok) sndMusic(); else mixKick(); }
 function duck(on) {
-  if (SND.ok) { try { SND.bus.gain.setTargetAtTime(on ? .3 : 1, SND.ac.currentTime, .08); } catch {} return; }
-  MIX.dkWant = on ? .3 : 1; mixKick();
+  const low = TV.G.fin && TV.G.ph !== 'end' ? .62 : .3;      // the finale keeps its music up under the host
+  if (SND.ok) { try { SND.bus.gain.setTargetAtTime(on ? low : 1, SND.ac.currentTime, .08); } catch {} return; }
+  MIX.dkWant = on ? low : 1; mixKick();
 }
 function bed() { return TV.G.pk === 'x' && D().x ? 'xmas' : TV.bedTrack || 'lobby'; }
 function later(ms, f) { const n = TV.G.n; setTimeout(() => { if (TV.G.n === n) f(); }, ms); }
@@ -338,9 +345,9 @@ function countUp() {
 }
 
 function tvPlayers() { return [...TV.P.values()]; }
-function ranking() { return tvPlayers().sort((a, b) => (TV.G.fin ? b.st - a.st : 0) || b.s - a.s); }
+function ranking() { return tvPlayers().sort((a, b) => (TV.G.fin ? (b.ov || b.st) - (a.ov || a.st) : 0) || b.s - a.s); }
 function tvSave() {
-  try { sessionStorage.setItem('hopquiz.tv', JSON.stringify({ at: Date.now(), G: TV.G, P: tvPlayers(), cur: TV.cur, deck: TV.deck, seq: TV.seq, fc: TV.fcount, left: TV.end ? TV.end - Date.now() : 0, el: Date.now() - TV.t0, lg: LG })); } catch {}
+  try { sessionStorage.setItem('hopquiz.tv', JSON.stringify({ at: Date.now(), G: TV.G, P: tvPlayers(), cur: TV.cur, deck: TV.deck, seq: TV.seq, fc: TV.fcount, ge: Date.now() - (TV.g0 || Date.now()), left: TV.end ? TV.end - Date.now() : 0, el: Date.now() - TV.t0, lg: LG })); } catch {}
 }
 function tvRestore() {
   try {
@@ -348,7 +355,7 @@ function tvRestore() {
     if (!s || Date.now() - s.at > 15 * 60e3 || !s.G || ['lobby', 'end'].includes(s.G.ph) || !Array.isArray(s.P) || !s.P.length) return false;
     if (s.lg === 'en' || s.lg === 'pl') LG = s.lg;
     TV.G = s.G; TV.P = new Map(s.P.map(p => [p.id, Object.assign(p, { here: p.id === 'local' })]));
-    TV.cur = s.cur; TV.deck = s.deck || {}; TV.seq = s.seq || buildSeq(TV.G.rt || LEN.l); TV.fcount = s.fc | 0;
+    TV.cur = s.cur; TV.deck = s.deck || TV.deck || {}; TV.seq = s.seq || buildSeq(SEQ_N); TV.fcount = s.fc | 0; TV.g0 = Date.now() - (+s.ge || 0);
     TV.t0 = Date.now() - (+s.el || 0); TV.end = s.left > 0 ? Date.now() + Math.max(+s.left, 4000) : 0;
     if (TV.G.ph === 'intro') TV.end = Date.now() + 600;
     return true;
@@ -357,7 +364,7 @@ function tvRestore() {
 function tvPush() {
   const G = TV.G; G.lg = LG;
   G.pl = tvPlayers().map(p => {
-    const o = { id: p.id, nm: p.nm, b: p.b, s: p.s, st: p.st, d: p.d, a: p.done ? 1 : 0, h: p.hit, x: p.str | 0 };
+    const o = { id: p.id, nm: p.nm, b: p.b, s: p.s, st: p.st, ov: p.ov | 0, d: p.d, a: p.done ? 1 : 0, h: p.hit, x: p.str | 0 };
     if (G.ph === 'reveal') {
       o.c = Array.isArray(p.ch) ? -2 : p.ch == null ? -1 : p.ch; o.k = p.k | 0; o.rk = p.rk | 0;
       if (G.kind === 'guess' && !G.fin) { o.g = typeof p.ch === 'number' ? p.ch : null; o.c = -2; }
@@ -375,22 +382,35 @@ function tvPhase(ph, secs, extra) {
 }
 function newPlayer(id, nm, b) { return Object.assign({ id, nm, b, s: 0, st: 0, d: 0, k: 0, rk: 0, str: 0, ch: null, ms: 0, hit: '', vote: null, pw: null, done: false, here: true }, STATS); }
 function pool(c) { return D().src[c] || []; }
-function left(c) { const key = LG + c; return (TV.deck[key] || (TV.deck[key] = shuffle(pool(c).map((_, i) => i)))).length; }
+/* Decks are remembered on this screen between games and evenings, so nothing comes round again
+   until everything else has been played. New content joins a deck that is already running. */
+function deckLoad() {
+  try { const o = JSON.parse(store.get('hopquiz.deck') || 'null'); if (!o || typeof o.d !== 'object' || typeof o.n !== 'object') return;
+    for (const k of Object.keys(o.d)) if (Array.isArray(o.d[k]) && o.d[k].every(Number.isInteger)) { TV.deck[k] = o.d[k]; TV.deckN[k] = o.n[k] | 0; }
+  } catch {}
+}
+function deckSave() { store.set('hopquiz.deck', JSON.stringify({ d: TV.deck, n: TV.deckN })); }
+function left(c) {
+  const key = LG + c, n = pool(c).length; let d = TV.deck[key];
+  if (!d || d.some(i => i >= n)) d = TV.deck[key] = shuffle(pool(c).map((_, i) => i));
+  else if (TV.deckN[key] && TV.deckN[key] < n) { const add = []; for (let i = TV.deckN[key]; i < n; i++) add.push(i); d = TV.deck[key] = shuffle(d.concat(add)); }
+  TV.deckN[key] = n; return d.length;
+}
 function draw(c) {
   const xs = TV.G.pk === 'x' ? (D().xs || {})[c] : null;
   if (xs && xs.length) {             // Christmas mode: festive sets come first
     const kx = LG + 'x' + c; if (!TV.deck[kx] || (!TV.deck[kx].length && c === 'xmas')) TV.deck[kx] = shuffle(xs.map((_, i) => i));
     if (TV.deck[kx].length) return xs[TV.deck[kx].pop()];
   }
-  const key = LG + c; if (!left(c)) TV.deck[key] = shuffle(pool(c).map((_, i) => i)); return pool(c)[TV.deck[key].pop()];
+  const key = LG + c; if (!left(c)) TV.deck[key] = shuffle(pool(c).map((_, i) => i)); const it = pool(c)[TV.deck[key].pop()]; deckSave(); return it;
 }
-function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'ans', 'fast']) delete G[k]; }
-function resetScores() { for (const p of TV.P.values()) Object.assign(p, { s: 0, st: 0, d: 0, hit: '', ch: null, str: 0, k: 0, rk: 0 }, STATS); delete TV.G.aw; TV.say = null; }
+function clearRound() { const G = TV.G; for (const k of ['q', 'ok', 'hits', 'cat', 'cats', 'mg', 'sol', 'det', 'ans', 'fast', 'gold']) delete G[k]; }
+function resetScores() { for (const p of TV.P.values()) Object.assign(p, { s: 0, st: 0, ov: 0, tw: 0, d: 0, hit: '', ch: null, str: 0, k: 0, rk: 0 }, STATS); delete TV.G.aw; TV.say = null; }
 
 function tvStart() {
   if (!TV.P.size || TV.G.ph !== 'lobby') return;
-  const G = TV.G; G.v = Date.now(); G.r = 0; G.fin = false; G.rt = LEN[G.len] || LEN.l; delete G.win; clearRound();
-  TV.seq = buildSeq(G.rt); resetScores();
+  const G = TV.G; G.v = Date.now(); G.r = 0; G.fin = false; G.rt = 0; delete G.win; delete G.left; clearRound();
+  TV.seq = buildSeq(SEQ_N); resetScores(); TV.g0 = Date.now();
   TV.fcount = 0; music(null); stayAwake();
   tvPhase('intro', 14); say(''); hush(); playFilm();
 }
@@ -410,7 +430,11 @@ function endFilm() {
 }
 function tvNextRound() {
   const G = TV.G; G.r++;
-  if (G.r > G.rt) return tvClimb();
+  if (G.r === 1) TV.g0 = Date.now();
+  const el = Date.now() - TV.g0, budget = ((MINS[G.len] || MINS.m) - FIN_RESERVE) * 60000, avg = G.r > 1 ? el / (G.r - 1) : 0;
+  if (G.r > 4 && (el + avg * .5 >= budget || G.r > TV.seq.length)) { G.r--; return tvClimb(); }
+  G.left = Math.max(0, Math.round((budget - el) / 60000));
+  if (G.r === 2 && SND.ok) sndLoad('audio/fin.mp3', true).catch(() => {});      // have the finale music ready
   clearRound(); G.kind = TV.seq[G.r - 1] || 'quiz';
   for (const p of TV.P.values()) { p.vote = null; p.hit = ''; p.d = 0; p.ch = null; p.k = 0; p.rk = 0; }
   music(bed()); wipe(); TV.say = null;
@@ -444,7 +468,7 @@ function tvEndPower() {
 }
 function tvAskNew() {
   const G = TV.G, isPic = !G.fin && G.kind === 'pic';
-  if (G.fin) { G.cat = shuffle(D().cats.map(c => c.id)).sort((a, b) => left(b) - left(a))[0]; TV.fcount++; if (G.pk === 'x' && D().x && TV.fcount % 2) G.cat = 'xmas'; }
+  if (G.fin) { G.cat = shuffle(D().cats.map(c => c.id)).sort((a, b) => left(b) - left(a))[0]; TV.fcount++; G.gold = TV.fcount % GOLD_EVERY === 0; if (G.pk === 'x' && D().x && TV.fcount % 2) G.cat = 'xmas'; }
   const raw = draw(isPic ? 'pic' : G.cat), item = isPic ? raw.slice(1) : raw, order = shuffle([1, 2, 3, 4]);
   G.q = { t: item[0], o: order.map(i => item[i]) }; if (isPic) { G.q.img = raw[0]; G.cat = 'pic'; }
   TV.cur = { ok: order.indexOf(1) }; delete G.ok; delete G.fast;
@@ -452,17 +476,22 @@ function tvAskNew() {
   tvPhase('read', isPic ? 3.2 : clamp(3 + item[0].split(/\s+/).length * 0.3, 4.5, 8.5));
   host(isPic ? 'pica' : 'read');
 }
-function tvStartAsk() { const G = TV.G; tvPhase('ask', G.fin ? SEC.fin : G.q.img ? SEC.pic : SEC.ask); music(catTrack()); host(G.fin ? 'fin' : 'ask'); }
+function tvStartAsk() { const G = TV.G; if (G.fin && G.gold) sfx('fanfare'); tvPhase('ask', G.fin ? SEC.fin : G.q.img ? SEC.pic : SEC.ask); music(catTrack()); host(G.fin ? 'fin' : 'ask'); }
 function tvEndAsk() {
   const G = TV.G, ok = TV.cur.ok, durMs = G.dur * 1000; let fastest = null, any = false, hot = false;
   for (const p of TV.P.values()) {
     const right = p.ch === ok; any = any || right;
     if (right) p.okN = (p.okN | 0) + 1; else if (p.ch == null) p.slowN = (p.slowN | 0) + 1;
     if (right && (!fastest || p.ms < fastest.ms)) fastest = p;
-    if (G.fin) p.d = right ? 2 : 0;
+    if (G.fin) { p.tw = 0; p.d = 0; }
     else { p.str = right ? (p.str | 0) + 1 : 0; p.d = points(right, p.ms, durMs) + streakBonus(p.str); p.s += p.d; hot = hot || p.str >= 3; p.maxStr = Math.max(p.maxStr | 0, p.str); }
   }
-  if (G.fin) { if (fastest) fastest.d = 3; for (const p of TV.P.values()) p.st = Math.min(TOP, p.st + p.d); }
+  if (G.fin) {
+    const solo = TV.P.size < 2, lead = Math.max(...tvPlayers().map(p => p.st)), mult = G.gold ? 2 : 1;
+    const rights = tvPlayers().filter(p => p.ch === ok).sort((a, b) => a.ms - b.ms);
+    rights.forEach((p, i) => { p.tw = !solo && lead - p.st >= TAIL_GAP ? 1 : 0; p.d = ((solo ? 3 : 2) + p.tw + (solo || i > 1 ? 0 : 2 - i)) * mult; });
+    for (const p of TV.P.values()) { p.ov = p.st + p.d; p.st = Math.min(TOP, p.ov); }
+  }
   G.ok = ok; G.fast = fastest && TV.P.size > 1 ? fastest.id : '';
   if (fastest && TV.P.size > 1) fastest.fastN = (fastest.fastN | 0) + 1;
   const who = fastest || pick(tvPlayers().filter(p => p.here)) || tvPlayers()[0];
@@ -535,9 +564,9 @@ function tvAfterReveal() {
   tvAskNew();
 }
 function tvClimb() {
-  const G = TV.G; G.fin = true; G.r = G.rt; clearRound(); G.kind = 'quiz';
+  const G = TV.G; G.fin = true; clearRound(); G.kind = 'quiz';
   const best = Math.max(0, ...tvPlayers().map(p => p.s));
-  for (const p of TV.P.values()) { p.st = headStart(p.s, best); p.d = 0; p.hit = ''; p.ch = null; }
+  for (const p of TV.P.values()) { p.st = headStart(p.s, best); p.ov = p.st; p.d = 0; p.tw = 0; p.hit = ''; p.ch = null; }
   TV.fcount = 0;
   bgSync();
   sfx('drumroll'); wipe(); music('fin'); tvPhase('climb', SEC.climb); host('climb');
@@ -558,9 +587,9 @@ function tvGala() {
   list.forEach((a, i) => later(2200 + 3400 * i, () => { const p = TV.P.get(a.id); sfx('correct'); if (p) bsay(p.b, pick(['c1', 'c2'])); burstAt(document.querySelector(`#tvMain .aw[data-i="${i}"]`), 50, 1.1); }));
 }
 function tvEnd() {
-  const G = TV.G; G.win = (ranking()[0] || {}).id || '';
+  const G = TV.G; G.win = (ranking()[0] || {}).id || ''; TV.winFilm = false; TV.winSay = '';
   music(null); sfx('fanfare'); wipe(); tvPhase('end', 0); host('end'); rain(220); burst(.3, .45, 120, 1.6); flash('y');
-  later(3200, () => { const w = TV.P.get(G.win), el = $('#winSay'); if (w && el) { el.textContent = bsay(w.b, 'win'); el.classList.add('pop'); } });
+  later(3200, () => { const w = TV.P.get(G.win), el = $('#winSay'); if (w) { TV.winSay = bsay(w.b, 'win'); if (el) { el.textContent = TV.winSay; el.classList.add('pop'); } } });
   winParty();
 }
 /* The winner's film is started by hand; if this screen cannot play it, the winner's cheering cut-out
@@ -568,9 +597,14 @@ function tvEnd() {
 function winParty() {
   const n = TV.G.n, v = document.querySelector('.winfilm');
   if (v && !still) { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {});
-    v.addEventListener('timeupdate', () => { if (v.currentTime > .3) { const box = document.querySelector('.winshow'); if (box) box.classList.remove('nofilm'); } }); }
-  later(2600, () => { const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow');
-    if (box && (!f || still || f.paused || f.currentTime < .25)) box.classList.add('nofilm'); });
+  }
+  /* Whichever film element is on screen (the view can be redrawn), it counts once it has really moved. */
+  const chk = setInterval(() => {
+    if (TV.G.n !== n) return clearInterval(chk);
+    const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow'); if (!f || !box || still) return;
+    if (f.paused) { const q = f.play(); if (q && q.catch) q.catch(() => {}); }
+    if (!TV.winFilm && f.currentTime > .6) { TV.winFilm = true; box.classList.remove('nofilm'); }
+  }, 400);
   let k = 0; const iv = setInterval(() => {
     if (TV.G.n !== n || ++k > 16) return clearInterval(iv);
     burst(.15 + Math.random() * .7, .15 + Math.random() * .3, 46, 1.25); }, 2600);
@@ -669,10 +703,10 @@ function dashLive() {
 /* ---- TV drawing ---- */
 function lanes() {
   return '<div class="lanes">' + ranking().map(p => {
-    const from = (p.st - (TV.G.ph === 'reveal' ? p.d : 0)) / TOP * 100, to = p.st / TOP * 100;
+    const was = TV.G.ph === 'reveal' ? Math.max(0, (p.ov || p.st) - p.d) : p.st, from = was / TOP * 100, to = p.st / TOP * 100;
     return `<div class="lane" style="--c:${BUNC[p.b]}"><span class="ln-nm">${esc(p.nm)}</span>
       <div class="ln-track"><i class="ln-fill" style="width:${from}%" data-to="${to}"></i><span class="ln-av" style="left:${from}%" data-to="${to}">${mini(p.b)}</span></div>
-      <span class="ln-n">${p.st}/${TOP}${TV.G.ph === 'reveal' && p.d ? ` <b>+${p.d}</b>` : ''}</span></div>`;
+      <span class="ln-n">${p.st}/${TOP}${TV.G.ph === 'reveal' && p.d ? ` <b>+${p.d}</b>` : ''}${TV.G.ph === 'reveal' && p.tw ? ` <em class="ln-tw">${esc(t('tail'))}</em>` : ''}</span></div>`;
   }).join('') + `<div class="ln-goal"><img src="img/trophy.webp" alt="">${esc(t('goldCarrot'))}</div></div>`;
 }
 function joinUrl() {
@@ -704,7 +738,7 @@ const VIEW = {
       </div></div>`;
   },
   intro() { return ''; },
-  title(G) { return `<div class="titlecard k-${G.kind}"><div class="rays"></div><p class="qcat">${esc(t('roundOf', G.r, G.rt))}</p><h2 class="huge">${esc(t('k_' + G.kind))}</h2><p class="sub">${esc(t('kd_' + G.kind))}</p></div>`; },
+  title(G) { return `<div class="titlecard k-${G.kind}"><div class="rays"></div><p class="qcat">${esc(t('roundOf', G.r, G.left))}</p><h2 class="huge">${esc(t('k_' + G.kind))}</h2><p class="sub">${esc(t('kd_' + G.kind))}</p></div>`; },
   vote(G) {
     const cnt = [0, 0, 0]; for (const p of TV.P.values()) if (p.vote != null) cnt[p.vote]++;
     return `<h2 class="big">${esc(t('pickBurrow'))}</h2>
@@ -728,7 +762,7 @@ const VIEW = {
   end(G) {
     const r = ranking(), w = TV.P.get(G.win) || r[0];
     if (!w) return `<h2 class="big">${esc(t('gameOver'))}</h2>`;
-    return `<div class="endwrap"><div class="winner"><div class="winshow"><video class="winfilm" src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" ${still ? '' : 'autoplay'} muted loop playsinline></video><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay" id="winSay"></p></div>
+    return `<div class="endwrap"><div class="winner"><div class="winshow ${TV.winFilm ? '' : 'nofilm'}"><video class="winfilm" src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" ${still ? '' : 'autoplay'} muted loop playsinline></video><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay ${TV.winSay ? 'pop' : ''}" id="winSay">${esc(TV.winSay || '')}</p></div>
       <div><h2 class="big">${esc(t('standings'))}</h2><ol class="rank">${r.map((p, i) =>
         `<li style="--c:${BUNC[p.b]};animation-delay:${.15 * i}s"><b>${i + 1}</b><span class="mini">${mini(p.b)}</span><span>${esc(p.nm)}</span><b>${p.st}/${TOP} \u00b7 ${num(p.s)} ${esc(t('pts'))}</b></li>`).join('')}</ol>
       <button type="button" class="btn go" data-act="again">${esc(t('again'))}</button></div></div>`;
@@ -742,8 +776,32 @@ function qView(G) {
     const cls = ph === 'reveal' ? (i === G.ok ? 'ok' : 'dim') : '';
     return `<button type="button" class="ans a${i} ${cls}" data-act="ans" data-i="${i}" ${ph === 'ask' && solo ? '' : 'tabindex="-1"'}><span class="let">${LET[i]}</span><span class="txt">${esc(o)}</span><span class="who">${who}</span></button>`;
   }).join('');
-  const picture = isPic ? `<div class="picwrap ${ph}" style="--dur:${G.dur}s"><img src="pic/${esc(G.q.img)}.webp" alt=""></div>` : '';
-  return `<div class="q ${isPic ? 'pic' : ''}">${picture}<p class="qcat">${esc(cat.n)}</p><h2 class="qtext">${esc(G.q.t)}</h2><div class="answers ${ph}">${tiles}</div>${G.fin && ph === 'reveal' ? lanes() : ''}</div>`;
+  const picture = isPic ? `<div class="picwrap ${ph}"><canvas class="piccv" data-src="pic/${esc(G.q.img)}.webp" width="480" height="360"></canvas></div>` : '';
+  const gold = G.fin && G.gold ? `<p class="goldq">${esc(t('goldQ'))}</p>` : '';
+  return `<div class="q ${isPic ? 'pic' : ''}">${picture}${gold}<p class="qcat">${esc(cat.n)}</p><h2 class="qtext">${esc(G.q.t)}</h2><div class="answers ${ph}">${tiles}</div>${G.fin && ph === 'reveal' ? lanes() : ''}</div>`;
+}
+/* The picture starts as a few soft blobs, zoomed in, and comes into focus as the clock runs. It is redrawn
+   from the clock, so it looks the same after the screen is redrawn and needs no CSS filters. */
+const PIC = { img: null, src: '', t: null, off: null };
+function picDraw() {
+  const cv = document.querySelector('#tvMain .piccv'), G = TV.G;
+  if (!cv || !G.q || !G.q.img) { if (PIC.t) { clearInterval(PIC.t); PIC.t = null; } return; }
+  if (!PIC.t) PIC.t = setInterval(picDraw, 110);
+  const src = cv.dataset.src;
+  if (PIC.src !== src) { PIC.src = src; PIC.img = new Image(); PIC.img.onload = picDraw; PIC.img.src = src; }
+  const im = PIC.img; if (!im || !im.complete || !im.naturalWidth) return;
+  const W = cv.width, H = cv.height, c = cv.getContext('2d');
+  const p = G.ph === 'read' ? 0 : G.ph === 'ask' ? clamp((Date.now() - TV.t0) / Math.max(1, G.dur * 1000) / .85, 0, 1) : 1;
+  const zoom = 3 - 2 * p, sw0 = im.naturalWidth, sh0 = im.naturalHeight;
+  let sw = sw0, sh = sw0 * H / W; if (sh > sh0) { sh = sh0; sw = sh0 * W / H; }      // cover the 4:3 frame
+  sw /= zoom; sh /= zoom; const sx = (sw0 - sw) / 2, sy = (sh0 - sh) / 2;
+  c.imageSmoothingEnabled = true; try { c.imageSmoothingQuality = 'high'; } catch {}
+  if (p >= 1) { c.drawImage(im, sx, sy, sw, sh, 0, 0, W, H); return; }
+  const w = Math.max(4, Math.round(5 * Math.pow(W / 5, Math.pow(p, 1.6)))), h = Math.max(3, Math.round(w * H / W));
+  const off = PIC.off || (PIC.off = document.createElement('canvas')); off.width = w; off.height = h;
+  const oc = off.getContext('2d'); oc.imageSmoothingEnabled = true; try { oc.imageSmoothingQuality = 'high'; } catch {}
+  oc.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+  c.drawImage(off, 0, 0, w, h, 0, 0, W, H);
 }
 function fmtG(v, u) { return (Math.abs(v) < 10000 ? String(v) : num(v)) + (u ? (u === '%' ? '%' : ' ' + u) : ''); }
 function miniView(G) {
@@ -820,13 +878,13 @@ function tvRender() {
   bgSync();
   tv.dataset.ph = G.ph; tv.dataset.kind = G.kind || ''; tv.classList.toggle('fin', !!G.fin); tv.classList.toggle('xmas', G.pk === 'x');
   $('#tvRound').textContent = G.ph === 'lobby' || G.ph === 'intro' ? '' : G.ph === 'end' ? t('finalResult') : G.ph === 'gala' ? t('galaTitle') : G.ph === 'climb' ? t('finale')
-    : G.fin ? t('hillQ', TV.fcount) : t('roundOf', G.r, G.rt);
+    : G.fin ? t('hillQ', TV.fcount) + (G.gold ? ' \u00b7 ' + t('goldTag') : '') : t('roundOf', G.r, G.left);
   const timed = TIMED.includes(G.ph), tm = $('#tvTimer');
   tm.hidden = !timed; if (!timed) tm.classList.remove('hurry');
   if (timed && TV.barN !== G.n) { TV.barN = G.n; const bar = $('#tvBar'), fresh = bar.cloneNode(false); fresh.style.setProperty('--dur', G.dur + 's'); bar.replaceWith(fresh); $('#tvSecs').textContent = G.dur; }
   hostPose(['title', 'read', 'climb', 'intro', 'cat'].includes(G.ph) ? 'talk' : G.ph === 'reveal' ? (tvPlayers().some(p => p.d) ? 'cheer' : 'shrug')
     : ['end', 'gala'].includes(G.ph) ? 'point' : TIMED.includes(G.ph) ? 'wait' : 'idle');
-  const main = $('#tvMain'); main.innerHTML = VIEW[G.ph](G);
+  const main = $('#tvMain'); main.innerHTML = VIEW[G.ph](G); picDraw();
   if (TV.shown !== G.n) { TV.shown = G.n; main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); const n = G.n; setTimeout(() => { if (TV.shown === n) main.classList.remove('enter'); }, 5000); }
   tvStrip();
   if (G.ph === 'lobby') drawQR();
@@ -865,7 +923,7 @@ function tvClick(e) {
   if (act === 'voice') { TV.voice = !TV.voice; if (!TV.voice) hush(); return tvRender(); }
   if (act === 'lang' && G.ph === 'lobby') { LG = LG === 'pl' ? 'en' : 'pl'; store.set('hopquiz.lg', LG); applyStatic(); hush(); music(bed()); tvPush(); tvRender(); return hostLobby(); }
   if (act === 'pack' && G.ph === 'lobby') { G.pk = G.pk === 'x' ? 'c' : 'x'; store.set('hopquiz.pk', G.pk); hush(); music(bed()); tvPush(); tvRender(); return hostLobby(); }
-  if (act === 'len' && G.ph === 'lobby') { G.len = G.len === 'l' ? 's' : G.len === 's' ? 'm' : 'l'; store.set('hopquiz.len', G.len); G.rt = LEN[G.len]; tvPush(); return tvRender(); }
+  if (act === 'len' && G.ph === 'lobby') { G.len = G.len === 'l' ? 's' : G.len === 's' ? 'm' : 'l'; store.set('hopquiz.mins', G.len); tvPush(); return tvRender(); }
   if (act === 'fs') { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch {} return; }
   if (act === 'solo' && G.ph === 'lobby') {
     if (me) TV.P.delete('local'); else if (TV.P.size < MAXP) { const used = tvPlayers().map(p => p.b); let free = 0; while (free < NB - 1 && used.includes(free)) free++; TV.P.set('local', newPlayer('local', t('thisScreen'), free)); sfx('boing'); TV.say = { id: 'local', text: bsay(free, 'hi') }; later(3500, () => { TV.say = null; tvStrip(); }); }
@@ -879,9 +937,11 @@ function tvNet() {
   else net = window.HopNet.peerHost(() => { if (mode === 'tv' && TV.G.ph === 'lobby') tvRender(); }, !!TV.keepCode);
   if (net) tvPush();
 }
+function showVersion() { const el = $('#ver'); if (el) el.textContent = 'v' + VERSION; }
 function tvBoot() {
   if (store.get('hopquiz.pk') === 'x') TV.G.pk = 'x';
-  const len = store.get('hopquiz.len'); if (LEN[len]) { TV.G.len = len; TV.G.rt = LEN[len]; }
+  const len = store.get('hopquiz.mins'); if (MINS[len]) TV.G.len = len;
+  deckLoad();
   const back = tvRestore(); applyStatic(); TV.needTap = back; TV.keepCode = back;
   $('#tv').hidden = false; $('#tv').addEventListener('click', e => { if (TV.needTap) soundOn(); tvClick(e); });
   addEventListener('keydown', e => { const me = TV.P.get('local'); if (!me) return;
@@ -1026,15 +1086,15 @@ const PV = {
   },
   ask(G) {
     const me = phMe(), hit = (me && typeof me.h === 'string') ? me.h : '', o = (G.q && G.q.o) || [];
-    if (!PH.sab) PH.sab = { m: hit.includes('m') ? [4, 4, 4, 4] : null, f: hit.includes('f') ? 10 : 0, n: hit.includes('n') ? o.map(x => maskOf(String(x))) : null,
+    if (!PH.sab) PH.sab = { m: hit.includes('m') ? { done: false, pts: [], cells: null, pct: 0 } : null, f: hit.includes('f') ? 10 : 0, n: hit.includes('n') ? o.map(x => maskOf(String(x))) : null,
       s: hit.includes('s'), u: hit.includes('u'), d: hit.includes('d') ? { x: -999, y: -999, ok: false } : null };
     const S = PH.sab, locked = PH.sel != null;
     const btns = o.map((x, i) => { x = String(x);
       const txt = S.n && !locked ? masked(x, S.n[i]) : x;
-      const mush = S.m && S.m[i] > 0 && !locked ? `<span class="mush" data-act="mush" data-i="${i}" style="${mushStyle(S.m[i])}"><img src="img/mush.webp" alt="${esc(t('mushAlt'))}"></span>` : '';
+      const mush = '';
       return `<button type="button" class="opt o${i} ${locked ? (PH.sel === i ? 'picked' : 'faded') : ''}" data-act="ans" data-i="${i}" ${locked ? 'disabled' : ''}><span class="let">${LET[i]}</span><span class="txt" id="pt${i}">${esc(txt)}</span>${mush}</button>`; }).join('');
     const ice = S.f > 0 && !locked ? `<button type="button" class="ice" data-act="ice"><img src="img/frost.webp" alt=""><span>${esc(t('frozen'))} <span id="iceN">${S.f}</span></span></button>` : '';
-    return `${locked ? '' : `<div class="pbar" style="--dur:${+G.dur || SEC.ask}s"></div>`}<div class="icewrap ${S.u && !locked ? 'flip' : ''} ${S.d && !locked ? 'dark' : ''}" id="ansWrap"><div class="stack">${btns}</div>${ice}${S.d && !locked ? '<div class="darkness" id="dark"></div>' : ''}</div>
+    return `${locked ? '' : `<div class="pbar" style="--dur:${+G.dur || SEC.ask}s"></div>`}<div class="icewrap ${S.u && !locked ? 'flip' : ''} ${S.d && !locked ? 'dark' : ''}" id="ansWrap"><div class="stack">${btns}</div>${S.m && !S.m.done && !locked ? `<canvas class="goo" id="goo" aria-label="${esc(t('mushAlt'))}"></canvas>` : ''}${ice}${S.d && !locked ? '<div class="darkness" id="dark"></div>' : ''}</div>
       <p class="lead" id="askLead">${esc(askLead(G))}</p>`;
   },
   sort(G) {
@@ -1097,7 +1157,7 @@ const PV = {
       : `<p class="lead">${esc(t('galaWait'))}</p>`}</div>`;
   },
   end(G) {
-    const pl = (G.pl || []).slice().sort((a, b) => (b.st - a.st) || (b.s - a.s)), place = pl.findIndex(p => p.id === PH.id) + 1, won = G.win === PH.id;
+    const pl = (G.pl || []).slice().sort((a, b) => ((b.ov || b.st) - (a.ov || a.st)) || (b.s - a.s)), place = pl.findIndex(p => p.id === PH.id) + 1, won = G.win === PH.id;
     return `<div class="center res ${won ? 'good' : ''}">${anim(PH.b ?? 0, won ? 'dance' : place <= 2 ? 'idle' : 'sulk', 'hero')}<h2 class="result ${won ? 'yes' : ''}">${esc(won ? t('youWin') : t('youCame', place))}</h2>
       <p class="lead">${esc(won ? t('winSub') : t('loseSub'))}</p><button type="button" class="btn" data-act="again">${esc(t('again'))}</button></div>`;
   }
@@ -1106,7 +1166,7 @@ function phRender(fresh) {
   clearInterval(PH.nib); PH.nib = null; clearInterval(PH.shf); PH.shf = null;
   const main = $('#phMain'); main.innerHTML = (PV[PH.view] || PV.wait)(PH.G || {});
   main.classList.remove('enter'); if (fresh) { void main.offsetWidth; main.classList.add('enter'); }
-  phLive();
+  phLive(); gooInit();
   if (PH.view === 'join') $('#nm').addEventListener('input', phLive);
   if (PH.view === 'guess' && $('#gz')) $('#gz').addEventListener('input', e => { PH.gv = +e.target.value; $('#gVal').textContent = fmtG(PH.gv, PH.G.mg.u); });
   if (PH.view === 'ask' && PH.sab && PH.sab.s && PH.sel == null) PH.shf = setInterval(() => {
@@ -1123,12 +1183,55 @@ function mushStyle(m) { return `transform:scale(${(.22 + m * .195).toFixed(3)});
 function askLead(G) { const S = PH.sab || {};
   if (PH.sel != null) return t('lockedIn');
   if (S.f > 0) return t('iceHint');
-  if (S.m && S.m.some(v => v > 0)) return t('mushHint');
+  if (S.m && !S.m.done) return t('mushHint', Math.round((S.m.pct || 0) * 100));
   if (S.d) return t('darkHint');
   if (S.s) return t('spinHint');
   if (S.u) return t('flipHint');
+  if (G && G.fin && G.gold) return t('goldQ');
   return G && G.q && G.q.img ? t('watchPic') : t('tapAnswer'); }
 function setLead() { const el = $('#askLead'); if (el) el.textContent = askLead(PH.G); }
+/* Carrot mush: an orange layer over every answer. Rubbing wipes it away; once nine tenths are clean the
+   rest drops off and, after a short pause so the wiping finger picks nothing, the answers can be tapped. */
+const GOO_CLEAR = .9;
+function gooPaint(cv, S) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, g = c.createLinearGradient(0, 0, W, H);
+  c.globalCompositeOperation = 'source-over'; g.addColorStop(0, '#f6a23c'); g.addColorStop(.5, '#ee8424'); g.addColorStop(1, '#d9650f');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H, r = (.03 + rnd() * .09) * W;
+    c.fillStyle = i % 3 ? 'rgba(255,196,110,.34)' : 'rgba(176,74,6,.3)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  for (let i = 0; i < 26; i++) { const x = rnd() * W, y = rnd() * H, r = (.008 + rnd() * .014) * W; c.fillStyle = 'rgba(255,240,205,.55)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  c.globalCompositeOperation = 'destination-out';
+  for (const q of S.pts) { c.beginPath(); c.arc(q[0] * W, q[1] * H, S.r * W, 0, 7); c.fill(); }
+}
+function gooInit() {
+  const cv = $('#goo'), S = PH.sab && PH.sab.m; if (!cv || !S || S.done) return;
+  const box = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(40, Math.round(box.width * dpr)); cv.height = Math.max(40, Math.round(box.height * dpr));
+  S.r = .105; S.gx = 14; S.gy = Math.max(6, Math.round(14 * box.height / Math.max(1, box.width)));
+  if (!S.cells) S.cells = new Array(S.gx * S.gy).fill(0);
+  gooPaint(cv, S);
+  let last = null;
+  const wipe = (x, y) => {
+    S.pts.push([x, y]); const c = cv.getContext('2d'); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(x * cv.width, y * cv.height, S.r * cv.width, 0, 7); c.fill();
+    const asp = box.height / Math.max(1, box.width);
+    for (let j = 0; j < S.gy; j++) for (let i = 0; i < S.gx; i++) { const cx = (i + .5) / S.gx, cy = (j + .5) / S.gy;
+      if (Math.hypot(cx - x, (cy - y) * asp) < S.r * .92) S.cells[j * S.gx + i] = 1; }
+  };
+  const at = e => { const r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; };
+  const move = e => {
+    if (S.done) return; e.preventDefault();
+    const [x, y] = at(e);
+    if (last) { const n = Math.ceil(Math.hypot(x - last[0], y - last[1]) / (S.r * .5)); for (let k = 1; k <= n; k++) wipe(last[0] + (x - last[0]) * k / n, last[1] + (y - last[1]) * k / n); } else wipe(x, y);
+    last = [x, y];
+    S.pct = S.cells.reduce((a, b) => a + b, 0) / S.cells.length; setLead();
+    if (S.pct >= GOO_CLEAR) { S.done = true; buzz(30); cv.classList.add('gone'); setTimeout(() => { cv.remove(); setLead(); }, 320);
+      guard(4000); addEventListener('pointerup', () => guard(550), { once: true }); addEventListener('pointercancel', () => guard(550), { once: true }); }   // answers unlock half a second after the finger lifts
+  };
+  cv.addEventListener('pointerdown', e => { last = null; try { cv.setPointerCapture(e.pointerId); } catch {} move(e); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); });
+  cv.addEventListener('pointerup', () => { last = null; }); cv.addEventListener('pointercancel', () => { last = null; });
+}
 function kick(el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
 /* Lights out: a small torch beam follows the finger. */
 function phLight(e) {

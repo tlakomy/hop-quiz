@@ -7,7 +7,7 @@ Made with Runway: the bunnies, host, films, pictures, music and voices were all 
 ## Play
 
 1. Open the site on the TV (or a laptop plugged into it) and choose **This is the TV**.
-2. On the TV, pick the language and how long the game should run (about 10, 20 or 30 minutes).
+2. On the TV, pick the language and how long the game should run (about 15, 30 or 45 minutes). The length goes by the clock: rounds keep coming until it is time for the finale, so quick players simply get more questions.
 3. Players scan the code on the TV, or open the same address and type the 4-letter room code.
 4. Pick a bunny, then anyone taps **Start the game**.
 
@@ -20,13 +20,14 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 ## What's in a game
 
 - Quiz rounds: vote on a category, play a trick on a rival, answer fast
-- Picture rounds: name what comes into focus
-- Five mini-games: put in order, match the pairs, true or false, closest guess, and a tapping race
+- Picture rounds: a blurred, zoomed-in picture sharpens while the clock runs (52 pictures in each language)
+- Five mini-games: put in order, match the pairs, true or false, closest guess, and a tapping race, with about 35 to 40 sets each for ordering and guessing and 20 to 30 for pairs and true or false
+- The TV browser remembers what has already been played, so questions and sets do not come back until the whole deck has been used
 - Twelve categories in each language
 - Each category has its own background tune
-- Six tricks (goo, ice, nibbles, carousel, lights out, topsy-turvy); every player is dealt three of them each round
+- Six tricks (goo, ice, nibbles, carousel, lights out, topsy-turvy); every player is dealt three of them each round. Goo covers all four answers in one layer; the victim wipes it off with a finger and the answers unlock when 90% is clean and the finger has lifted
 - Sound is on by default; it starts with the first click or key press where the browser demands one
-- The finale: a 20-step climb up the Carrot Hill. The points leader starts halfway up and everyone else in proportion, so the main game decides most of it; a right answer climbs 2 steps, the fastest right answer 3
+- The finale: a 40-step climb up the Carrot Hill with its own music. The points leader starts on step 16 and everyone else in proportion. A right answer climbs 2 steps, the fastest right answer 2 more and the second fastest 1 more; anyone 6 or more steps behind the leader gets a tailwind of 1 extra step; every fifth question is golden and counts double. It ends when someone reaches the top, or after 18 questions
 - Sound is mixed in one Web Audio output, because many TV browsers play only one audio element at a time
 - Every reload of the TV page gets a new room code, unless a game in progress is being resumed
 - Special awards before the winner is crowned (fastest paw, chief saboteur and more)
@@ -45,9 +46,16 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - `js/pl.js`, `js/pl2.js` - all Polish questions, picture rounds and mini-game sets
 - `js/xmas.js` - Christmas mode content in both languages
 - `js/cats2.js` - four more categories (music, sport, technology, myths) in both languages
+- `js/extras3.js` - more picture rounds and mini-game sets in both languages
 - `js/bunnyvoice.js` - what each bunny says; recordings in `audio/bv/`
 - `fonts/` - Titan One and Nunito (SIL Open Font License)
 - `js/voice.js`, `js/voice_pl.js` - the host's lines; each has a recording in `audio/vo/` or `audio/vo_pl/`
 - `img/`, `anim/`, `cat/`, `pic/`, `vid/`, `audio/` - art, animation, film and sound generated with Runway
 
 It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pages).
+
+## Versions
+
+The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
+
+- 1.1 - length by the clock, longer and closer finale, goo you wipe off, pictures that sharpen on TVs, winner dance from the first second, more pictures and mini-game sets

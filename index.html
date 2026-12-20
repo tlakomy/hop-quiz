@@ -62,6 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </head>
 <body>
 <a class="mwr" href="https://runwayml.com" target="_blank" rel="noopener" aria-label="Made with Runway (opens runwayml.com)"><span>Made with</span><img src="img/runway-wordmark.svg" alt="Runway" width="94" height="24"></a>
+<span class="ver" id="ver"></span>
 
 <!-- ============ Chooser: the first thing anyone sees ============ -->
 <style>
@@ -188,7 +189,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .q.pic{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.6em;align-items:center}
 .q.pic .qcat,.q.pic .qtext{grid-column:2}
 .q.pic .picwrap{grid-row:1/4;width:21em;aspect-ratio:4/3;border-radius:1.2em;overflow:hidden;border:.25em solid var(--cream);box-shadow:0 .5em 0 rgba(0,0,0,.4);background:var(--ink)}
-.q.pic .picwrap img{width:100%;height:100%;object-fit:cover}
+.q.pic .picwrap img,.q.pic .picwrap canvas{width:100%;height:100%;object-fit:cover;display:block}
 .q.pic .answers{grid-column:2;grid-template-columns:1fr;gap:.55em}
 .q.pic .ans{min-height:3.2em;padding:.4em .8em}
 .q.pic .ans .txt{font-size:1.45em}
@@ -223,14 +224,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 
 /* carrot hill lanes */
 .lanes{display:grid;gap:.34em;margin-top:.8em}
-.lane{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:.8em;align-items:center;min-height:1.9em}
+.lane{display:grid;grid-template-columns:9em minmax(0,1fr) 7.6em;gap:.8em;align-items:center;min-height:1.9em}
 .ln-nm{font-weight:700;font-size:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .ln-track{position:relative;height:1.2em;border-radius:1em;background:repeating-linear-gradient(90deg,rgba(255,242,218,.3) 0 calc(100%/12 - .12em),transparent 0 calc(100%/12));margin:0 1.2em 0 1.1em}
 .ln-fill{position:absolute;inset:0 auto 0 0;border-radius:1em;background:var(--c);transition:width 1.1s cubic-bezier(.3,1.4,.5,1)}
 .ln-av{position:absolute;top:50%;width:1.9em;height:1.9em;margin:-.95em 0 0 -.95em;border-radius:50%;overflow:hidden;background:var(--c);border:.14em solid var(--ink);transition:left 1.1s cubic-bezier(.3,1.4,.5,1)}
 .ln-n{font-family:var(--display);font-size:1.25em;font-variant-numeric:tabular-nums}
 .ln-n b{font-weight:400;color:var(--good)}
-.ln-goal{justify-self:end;margin-right:5.2em;display:flex;align-items:center;gap:.4em;font-family:var(--display);color:var(--gold);font-size:1.05em}
+.ln-goal{justify-self:end;margin-right:7.3em;display:flex;align-items:center;gap:.4em;font-family:var(--display);color:var(--gold);font-size:1.05em}
 .ln-goal img{height:2.6em;width:auto}
 
 /* end */
@@ -661,6 +662,16 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .lowfx .beams{display:none}
 .lowfx .snow::before{animation:none;will-change:auto}
 .lowfx .rays{animation:none}
+/* goo trick: one layer over all the answers, rubbed away with a finger */
+.goo{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);z-index:2;border-radius:18px;touch-action:none;transition:opacity .3s;box-shadow:0 6px 0 rgba(120,50,0,.55)}
+.goo.gone{opacity:0;pointer-events:none}
+/* finale extras */
+.goldq{grid-column:1/-1;justify-self:start;margin:0 0 .25em;padding:.18em .7em;border-radius:2em;font-family:var(--display);font-size:1.25em;color:var(--ink);background:linear-gradient(180deg,#ffe9a0,#ffc93c 55%,#e89b12);box-shadow:0 .16em 0 #a86400,0 0 1.2em rgba(255,210,74,.6);animation:goldq 1s ease-in-out infinite alternate}
+@keyframes goldq{to{transform:scale(1.05)}}
+.lowfx .goldq{animation:none}
+.ln-tw{display:block;font-style:normal;font-size:.62em;line-height:1;color:var(--leaf);white-space:nowrap}
+/* version, bottom-left on every screen */
+.ver{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));font:600 12px/1 var(--body);color:#fff;opacity:.55;pointer-events:none;text-shadow:0 1px 2px #000}
 /* "Made with Runway": bottom-right corner on every screen. White Runway wordmark on black, at least 24px tall,
    with clear space around it, per runway.com/brand-guidelines. */
 .mwr{--lh:clamp(24px,1.7vw,40px);position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
@@ -673,22 +684,23 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .ph{padding-bottom:78px}
 </style>
 
-<script src="js/qrcode.js"></script>
-<script src="js/peerjs.min.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/questions.js"></script>
-<script src="js/questions2.js"></script>
-<script src="js/questions3.js"></script>
-<script src="js/extras.js"></script>
-<script src="js/extras2.js"></script>
-<script src="js/pl.js"></script>
-<script src="js/pl2.js"></script>
-<script src="js/cats2.js"></script>
-<script src="js/xmas.js"></script>
-<script src="js/bunnyvoice.js"></script>
-<script src="js/voice.js"></script>
-<script src="js/voice_pl.js"></script>
-<script src="js/net.js"></script>
-<script src="js/game.js"></script>
+<script src="js/qrcode.js?v=1.1"></script>
+<script src="js/peerjs.min.js?v=1.1"></script>
+<script src="js/i18n.js?v=1.1"></script>
+<script src="js/questions.js?v=1.1"></script>
+<script src="js/questions2.js?v=1.1"></script>
+<script src="js/questions3.js?v=1.1"></script>
+<script src="js/extras.js?v=1.1"></script>
+<script src="js/extras2.js?v=1.1"></script>
+<script src="js/pl.js?v=1.1"></script>
+<script src="js/pl2.js?v=1.1"></script>
+<script src="js/cats2.js?v=1.1"></script>
+<script src="js/extras3.js?v=1.1"></script>
+<script src="js/xmas.js?v=1.1"></script>
+<script src="js/bunnyvoice.js?v=1.1"></script>
+<script src="js/voice.js?v=1.1"></script>
+<script src="js/voice_pl.js?v=1.1"></script>
+<script src="js/net.js?v=1.1"></script>
+<script src="js/game.js?v=1.1"></script>
 </body>
 </html>
