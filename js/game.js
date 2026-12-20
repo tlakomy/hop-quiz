@@ -23,10 +23,10 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 5.5, SEQ_N = 180, VERSION = '1.2.1';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.3';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, reveal: 8.5, climb: 17 };
-const TOP = 40, HEAD = 16, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 18, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
+const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
 const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash', 'top'];
 /* Looping music beds and their volumes. */
 const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .6, gala: .4 };
@@ -112,7 +112,8 @@ function tfPoints(k, ms, durMs) { return 150 * k + (k === 6 ? Math.round(100 * (
 function topPoints(k, ms, durMs) { return 200 * k + (k === 5 ? Math.round(200 * (1 - clamp(ms / durMs, 0, 1))) : 0); }
 function isPick5(c) { return Array.isArray(c) && c.length === 5 && c.every(i => Number.isInteger(i) && i >= 0 && i < 8) && new Set(c).size === 5; }
 function rankPoints(rank, table, rest) { return rank <= table.length ? table[rank - 1] : rest; }
-function streakBonus(n) { return n >= 2 ? Math.min(250, 50 * (n - 1)) : 0; }
+/* A small thank-you for a run of right answers: +20 for the second in a row, up to +100. */
+function streakBonus(n) { return n >= 2 ? Math.min(100, 20 * (n - 1)) : 0; }
 /* The finale: the points leader starts on step HEAD of TOP, everyone else in proportion to their points.
    A right answer climbs 2; the fastest right answer climbs 2 more and the second fastest 1 more; anyone
    TAIL_GAP or more steps behind the leader gets a tailwind of 1; every GOLD_EVERY-th question counts double. */

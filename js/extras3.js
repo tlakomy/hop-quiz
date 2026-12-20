@@ -105,7 +105,7 @@ PL.sorts.push(
   ['Od najwcze\u015bniejszych igrzysk olimpijskich', [['Antwerpia', '1920'], ['Berlin', '1936'], ['Moskwa', '1980'], ['Rio de Janeiro', '2016']]],
   ['Od najmniejszego do najwi\u0119kszego instrumentu', [['Skrzypce', 'ok. 60 cm'], ['Alt\u00f3wka', 'ok. 68 cm'], ['Wiolonczela', 'ok. 120 cm'], ['Kontrabas', 'ok. 180 cm']]],
   ['Od najwcze\u015bniej urodzonego kompozytora', [['Jan Sebastian Bach', '1685'], ['Ludwig van Beethoven', '1770'], ['Fryderyk Chopin', '1810'], ['Piotr Czajkowski', '1840']]],
-  ['Od najwcze\u015bniejszego wydarzenia w Polsce', [['Chrzest Polski', '966'], ['Bitwa pod Grunwaldem', '1410'], ['Konstytucja 3 maja', '1791'], ['Odzyskanie niepodleg\u0142o\u015bci', '1918']]],
+  ['Od najwcze\u015bniejszego wydarzenia w Polsce', [['Unia lubelska', '1569'], ['Pierwszy rozbi\u00f3r Polski', '1772'], ['Powstanie styczniowe', '1863'], ['Obrady Okr\u0105g\u0142ego Sto\u0142u', '1989']]],
   ['Od najkr\u00f3tszej do najd\u0142u\u017cszej polskiej rzeki', [['Pilica', 'ok. 330 km'], ['Bug', 'ok. 770 km'], ['Odra', 'ok. 850 km'], ['Wis\u0142a', 'ok. 1050 km']]]
 );
 

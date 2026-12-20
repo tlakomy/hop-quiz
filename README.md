@@ -27,7 +27,7 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - Each category has its own background tune
 - Six tricks (goo, ice, nibbles, carousel, lights out, topsy-turvy); every player is dealt three of them each round. Goo covers all four answers in one layer; the victim wipes it off with a finger and the answers unlock when 90% is clean and the finger has lifted
 - Sound is on by default; it starts with the first click or key press where the browser demands one
-- The finale: a 40-step climb up the Carrot Hill with its own music. The points leader starts on step 16 and everyone else in proportion. A right answer climbs 2 steps, the fastest right answer 2 more and the second fastest 1 more; anyone 6 or more steps behind the leader gets a tailwind of 1 extra step; every fifth question is golden and counts double. It ends when someone reaches the top, or after 18 questions
+- The finale: a 50-step climb up the Carrot Hill with its own music. The points leader starts on step 20 and everyone else in proportion. A right answer climbs 2 steps, the fastest right answer 2 more and the second fastest 1 more; anyone 6 or more steps behind the leader gets a tailwind of 1 extra step; every fifth question is golden and counts double. It ends when someone reaches the top, or after 22 questions
 - Sound is mixed in one Web Audio output, because many TV browsers play only one audio element at a time
 - Every reload of the TV page gets a new room code, unless a game in progress is being resumed
 - Special awards before the winner is crowned (fastest paw, chief saboteur and more)
@@ -60,6 +60,7 @@ It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pa
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.3 - finale to 50 steps; smaller bonus for a run of right answers (+20 a step, up to +100); sharper host and Disco Clover animations; Christmas ordering sets now follow the calendar
 - 1.2.1 - TVs that can show only one film at a time: the background film is unloaded before the intro and the winner's film, so those are no longer an empty frame
 - 1.2 - Top five mini-game; four new categories (video games, the 1990s, the 2000s, the human body), each with its own card and tune
 - 1.1 - length by the clock, longer and closer finale, goo you wipe off, pictures that sharpen on TVs, winner dance from the first second, more pictures and mini-game sets

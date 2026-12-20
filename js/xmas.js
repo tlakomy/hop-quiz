@@ -42,7 +42,8 @@ window.HOP_XMAS = {
       ['panettone', 'What is this Christmas cake?', 'Panettone', 'Stollen', 'Kugelhopf', 'Brioche']
     ],
     sorts: [
-      ['Earliest to latest in the Christmas season', [['St Nicholas Day', '6 December'], ['Christmas Eve', '24 December'], ['Boxing Day', '26 December'], ['Epiphany', '6 January']]],
+      ['Earliest to latest day in December', [['St Nicholas Day', '6 December'], ['Christmas Eve', '24 December'], ['Boxing Day', '26 December'], ['New Year’s Eve', '31 December']]],
+      ['January to December: put these days in calendar order', [['Epiphany', '6 January'], ['Valentine’s Day', '14 February'], ['Halloween', '31 October'], ['Christmas Eve', '24 December']]],
       ['Oldest to newest Christmas film', [['It’s a Wonderful Life', '1946'], ['Die Hard', '1988'], ['Home Alone', '1990'], ['Elf', '2003']]]
     ],
     match: [
@@ -100,7 +101,8 @@ window.HOP_XMAS = {
       ['panettone', 'Co to za świąteczne ciasto?', 'Panettone', 'Strucla drezdeńska', 'Babka piaskowa', 'Chałka']
     ],
     sorts: [
-      ['Od najwcześniejszego do najpóźniejszego dnia', [['Mikołajki', '6 grudnia'], ['Wigilia', '24 grudnia'], ['Sylwester', '31 grudnia'], ['Trzech Króli', '6 stycznia']]],
+      ['Od najwcześniejszego do najpóźniejszego dnia grudnia', [['Barbórka', '4 grudnia'], ['Mikołajki', '6 grudnia'], ['Wigilia', '24 grudnia'], ['Sylwester', '31 grudnia']]],
+      ['Od stycznia do grudnia: ustaw te dni według kalendarza', [['Trzech Króli', '6 stycznia'], ['Walentynki', '14 lutego'], ['Dzień Dziecka', '1 czerwca'], ['Wigilia', '24 grudnia']]],
       ['Od najstarszego do najnowszego filmu', [['To wspaniałe życie', '1946'], ['Szklana pułapka', '1988'], ['Kevin sam w domu', '1990'], ['Listy do M.', '2011']]]
     ],
     match: [
