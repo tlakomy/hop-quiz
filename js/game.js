@@ -1,4 +1,4 @@
-// Hop Quiz: the TV show and the phone controller. Transport lives in net.js, texts in i18n.js.
+// Carrot Clash: the TV show and the phone controller. Transport lives in net.js, texts in i18n.js.
 (() => {
 'use strict';
 

@@ -1,4 +1,4 @@
-// Hop Quiz extra rounds.
+// Carrot Clash extra rounds.
 // Picture questions: [image file in pic/, question, correct answer, wrong, wrong, wrong]
 window.HOP_PICS = [
   ['okapi', 'Which animal is this?', 'Okapi', 'Bongo', 'Zebra duiker', 'Tapir'],

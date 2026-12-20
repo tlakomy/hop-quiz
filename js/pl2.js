@@ -1,4 +1,4 @@
-// Hop Quiz: druga paczka polskich pytań, po 13 na kategorię (104 razem).
+// Carrot Clash: druga paczka polskich pytań, po 13 na kategorię (104 razem).
 (() => {
 const more = {
   hole: [

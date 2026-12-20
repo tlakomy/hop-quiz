@@ -1,4 +1,4 @@
-// Hop Quiz question bank. Each entry: [question, correct answer, wrong, wrong, wrong].
+// Carrot Clash question bank. Each entry: [question, correct answer, wrong, wrong, wrong].
 // Answers are shuffled when a question is asked.
 window.HOP_CATS = [
   { id: 'hole',   n: 'Down the Rabbit Hole', d: 'Rabbits and hares' },

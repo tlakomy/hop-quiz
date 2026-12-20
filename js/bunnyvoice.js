@@ -1,4 +1,4 @@
-// Hop Quiz: what each bunny says. Recordings: audio/bv/<language>/b<number>_<key>.mp3.
+// Carrot Clash: what each bunny says. Recordings: audio/bv/<language>/b<number>_<key>.mp3.
 // Keys: hi (joining), c1 and c2 (cheering), s1 and s2 (sulking), win (winning the game).
 window.HOP_BV = {
  "en": [

@@ -1,4 +1,4 @@
-// Hop Quiz live link. Two ways to connect the TV and the phones:
+// Carrot Clash live link. Two ways to connect the TV and the phones:
 //  - "peer": a normal website. The TV opens a room with a 4-letter code and phones connect
 //    to it directly, browser to browser (WebRTC through the public PeerJS broker). No accounts.
 //  - "room": the page is running as a Claude artifact and uses its built-in room.

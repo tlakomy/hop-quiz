@@ -1,4 +1,4 @@
-// Hop Quiz question pack 3: 10 more questions per category (80 in all).
+// Carrot Clash question pack 3: 10 more questions per category (80 in all).
 // Same shape as questions.js: [question, correct answer, wrong, wrong, wrong].
 (() => {
 const more = {

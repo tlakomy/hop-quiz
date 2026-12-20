@@ -1,4 +1,4 @@
-// Hop Quiz Christmas mode: one extra category, picture questions and mini-game sets, in English and Polish.
+// Carrot Clash Christmas mode: one extra category, picture questions and mini-game sets, in English and Polish.
 // Shapes match the regular files. Turned on from the TV lobby.
 window.HOP_XMAS = {
   en: {

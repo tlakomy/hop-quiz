@@ -1,4 +1,4 @@
-// Hop Quiz extra rounds, pack 2 (English): more pictures, order sets and pairs, plus two new mini-games.
+// Carrot Clash extra rounds, pack 2 (English): more pictures, order sets and pairs, plus two new mini-games.
 (() => {
 window.HOP_PICS.push(
   ['axolotl', 'Which animal is this?', 'Axolotl', 'Olm', 'Fire salamander', 'Mudskipper'],

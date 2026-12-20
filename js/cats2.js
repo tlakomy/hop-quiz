@@ -1,4 +1,4 @@
-// Hop Quiz: four more categories in both languages (music, sport, technology, myths and tales).
+// Carrot Clash: four more categories in both languages (music, sport, technology, myths and tales).
 // Each entry: [question, correct answer, wrong, wrong, wrong].
 (() => {
 const EN = {
