@@ -78,5 +78,9 @@ window.HOP_VO = {
   "cat2": "The burrow has spoken.",
   "cat3": "Down we go!",
   "streak1": "Somebunny is on fire!",
-  "streak2": "A hot streak! Keep it going."
+  "streak2": "A hot streak! Keep it going.",
+  "gala1": "Before we crown a winner: the special awards!",
+  "gala2": "Awards time! Polish your whiskers.",
+  "xmas1": "Merry Christmas, bunnies! Phones out, ears up!",
+  "xmas2": "Ho ho hop! Welcome to the Christmas special!"
 };

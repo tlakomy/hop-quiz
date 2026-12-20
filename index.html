@@ -263,6 +263,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <video class="bgv" id="bgHill" poster="img/hill.webp" muted loop playsinline preload="none"></video>
   <div class="shade"></div>
   <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="snow" aria-hidden="true"></div>
   <header class="tv-top">
     <img class="tv-logo" src="img/logo.webp" alt="Hop Quiz">
     <div class="tv-round" id="tvRound"></div>
@@ -341,6 +342,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .matchq small{display:block;font-size:.85rem;font-weight:400}
 </style>
 <div id="ph" class="ph" hidden>
+  <div class="snow" aria-hidden="true"></div>
   <header class="ph-top">
     <img class="lg" src="img/logo.webp" alt="Hop Quiz">
     <div class="ph-me" id="phMe"></div>
@@ -582,6 +584,40 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .ph .btn{font-size:1.3em;width:100%}
 .ph .gbtns .btn{font-size:.95rem;width:auto}
 .linkbtn{font-weight:800}
+
+/* awards, bunny speech, Christmas mode */
+.tvbtns{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tvbtns .btn.chip{font-size:.86em}
+.tv[data-ph=gala] .tv-strip{display:none}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:1em 1.2em;margin-top:.9em}
+.aw{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:.9em;align-items:center;height:9.4em;overflow:hidden;padding:.4em 1em;border-radius:1.3em;border:.18em solid var(--gold);
+  background:linear-gradient(180deg,#5b2f7c,#35194a);box-shadow:0 .35em 0 #1f0d2b,0 0 1.8em rgba(255,210,74,.4);animation:awin .7s cubic-bezier(.3,1.5,.5,1) both}
+.aw img{height:11.4em;margin-top:-2.2em;width:auto;max-width:none;justify-self:center;pointer-events:none}
+.aw img.fb{height:8.4em;margin-top:0}
+.aw-t{font-family:var(--display);font-size:1.5em;color:var(--gold);text-shadow:0 .06em 0 var(--ink);line-height:1.05}
+.aw h3{font-size:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-d{font-size:1.05em;font-weight:800;opacity:.92}
+@keyframes awin{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.lb{position:relative}
+.bsay{position:absolute;left:50%;top:-1.5em;transform:translateX(-50%);z-index:3;font-style:normal;font-weight:800;font-size:.95em;white-space:nowrap;color:var(--ink);background:var(--cream);
+  border:.12em solid var(--ink);border-radius:.9em;padding:.15em .6em;box-shadow:0 .2em 0 rgba(0,0,0,.35);animation:bsay .35s cubic-bezier(.3,1.6,.5,1)}
+.bsay::after{content:"";position:absolute;left:50%;bottom:-.5em;margin-left:-.4em;border:.42em solid transparent;border-top-color:var(--cream);border-bottom:0}
+@keyframes bsay{from{transform:translateX(-50%) scale(.3);opacity:0}}
+.awp{animation:awin .6s cubic-bezier(.3,1.5,.5,1) both}
+.winsay{min-height:1.5em;font-weight:800;font-size:1.3em;color:var(--cream);text-align:center;text-shadow:0 .08em .2em var(--ink)}
+.winsay.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.winsay:not(:empty)::before{content:"\201E"}.winsay:not(:empty)::after{content:"\201D"}
+.snow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background-image:radial-gradient(circle at 20% 30%,#fff 0 .22em,transparent .25em),radial-gradient(circle at 70% 60%,#fff 0 .16em,transparent .19em),radial-gradient(circle at 40% 80%,rgba(255,255,255,.85) 0 .11em,transparent .14em),radial-gradient(circle at 85% 15%,rgba(255,255,255,.8) 0 .13em,transparent .16em);
+  background-size:14em 14em,10em 10em,7em 7em,11em 11em;animation:snow 11s linear infinite}
+@keyframes snow{to{background-position:2em 14em,-3em 10em,1em 7em,-2em 11em}}
+.tv.xmas .snow,.ph.xmas .snow{opacity:.75}
+.ph{position:relative}
+.ph .snow{position:fixed;font-size:16px;z-index:0}
+.ph-top,.ph-main{position:relative;z-index:1}
+.tv.xmas .tv-round{border-color:#ff5f6d}
+.tv.xmas .joincard{animation-name:cardglowx}
+@keyframes cardglowx{0%,100%{box-shadow:0 .5em 0 #9c1f2e,0 0 2.2em rgba(255,95,109,.8)}50%{box-shadow:0 .5em 0 #1d6b3a,0 0 2.2em rgba(87,227,137,.8)}}
 </style>
 
 <script src="js/qrcode.js"></script>
@@ -593,6 +629,9 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 <script src="js/extras.js"></script>
 <script src="js/extras2.js"></script>
 <script src="js/pl.js"></script>
+<script src="js/pl2.js"></script>
+<script src="js/xmas.js"></script>
+<script src="js/bunnyvoice.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/voice_pl.js"></script>
 <script src="js/net.js"></script>

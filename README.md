@@ -21,6 +21,9 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - Picture rounds: name what comes into focus
 - Five mini-games: put in order, match the pairs, true or false, closest guess, and a tapping race
 - The finale: a climb up the Carrot Hill, with a head start bought by your points
+- Special awards before the winner is crowned (fastest paw, chief saboteur and more)
+- Christmas mode: a festive category, pictures and mini-games, with snow and its own music
+- Every bunny has its own voice
 
 ## What's inside
 
@@ -30,7 +33,10 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 - `js/i18n.js` - every interface text, in English and Polish
 - `js/questions.js`, `js/questions2.js`, `js/questions3.js` - English questions (edit these to add your own)
 - `js/extras.js`, `js/extras2.js` - English picture rounds and mini-game sets
-- `js/pl.js` - all Polish questions, picture rounds and mini-game sets
+- `js/pl.js`, `js/pl2.js` - all Polish questions, picture rounds and mini-game sets
+- `js/xmas.js` - Christmas mode content in both languages
+- `js/bunnyvoice.js` - what each bunny says; recordings in `audio/bv/`
+- `fonts/` - Titan One and Nunito (SIL Open Font License)
 - `js/voice.js`, `js/voice_pl.js` - the host's lines; each has a recording in `audio/vo/` or `audio/vo_pl/`
 - `img/`, `anim/`, `cat/`, `pic/`, `vid/`, `audio/` - art, animation, film and sound generated with Runway
 

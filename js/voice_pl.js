@@ -77,5 +77,9 @@ window.HOP_VO_PL = {
   "cat2": "Nora przem\u00f3wi\u0142a.",
   "cat3": "No to skaczemy!",
   "streak1": "Kto\u015b tu jest w gazie!",
-  "streak2": "Seria trwa! Tak trzyma\u0107."
+  "streak2": "Seria trwa! Tak trzyma\u0107.",
+  "gala1": "Zanim poznamy zwyci\u0119zc\u0119: nagrody specjalne!",
+  "gala2": "Czas na nagrody! Wyczeszcie w\u0105siki.",
+  "xmas1": "Weso\u0142ych \u015awi\u0105t, kr\u00f3liczki! Telefony w d\u0142o\u0144!",
+  "xmas2": "Ho, ho, hop! Witajcie w wydaniu \u015bwi\u0105tecznym!"
 };

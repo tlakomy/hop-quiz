@@ -65,7 +65,15 @@ window.HOP_L = {
     correct: 'Correct!', itWas: 'It was', upSteps: n => `Up ${n} steps`, noClimb: 'No climb', stepOf: (a, b) => `step ${a} of ${b}`,
     hillYou: (a, b) => `You start on step ${a} of ${b}. Right answers climb 2, the fastest right answer climbs 3.`,
     youWin: 'You win!', youCame: n => `You came ${ord(n)}`, winSub: 'Top of the hill. The golden carrot is yours.', loseSub: 'So close to the carrot.',
-    dashFin: 'Finished!', tapTap: 'Tap, tap, tap!'
+    dashFin: 'Finished!', tapTap: 'Tap, tap, tap!',
+    packBtn: 'Christmas mode', galaTitle: 'Special awards', galaWait: 'Fingers crossed. Watch the TV.',
+    aw_fast: 'Fastest Paw', awd_fast: v => `Fastest right answer: ${v} times`,
+    aw_brain: 'Big Brain', awd_brain: v => `Right answers: ${v}`,
+    aw_sab: 'Chief Saboteur', awd_sab: v => `Dirty tricks played: ${v}`,
+    aw_streak: 'On Fire', awd_streak: v => `Right answers in a row: ${v}`,
+    aw_mini: 'Mini-game Master', awd_mini: v => `Mini-game points: ${v}`,
+    aw_victim: 'Favourite Target', awd_victim: v => `Tricks taken on the chin: ${v}`,
+    aw_slow: 'Daydreamer', awd_slow: v => `Ran out of time: ${v} times`
   },
   pl: {
     ch_tag: 'Quiz na du\u017cy ekran. Telewizor prowadzi show, a ka\u017cdy telefon jest przyciskiem. Kt\u00f3rym z nich jest to urz\u0105dzenie?',
@@ -130,7 +138,15 @@ window.HOP_L = {
     correct: 'Dobrze!', itWas: 'Poprawna odpowied\u017a:', upSteps: n => `W g\u00f3r\u0119 o ${n} stopnie`, noClimb: 'Bez wspinaczki', stepOf: (a, b) => `stopie\u0144 ${a} z ${b}`,
     hillYou: (a, b) => `Startujesz ze stopnia ${a} z ${b}. Dobra odpowied\u017a to 2 stopnie w g\u00f3r\u0119, najszybsza dobra to 3.`,
     youWin: 'Wygrywasz!', youCame: n => `${n}. miejsce`, winSub: 'Szczyt g\u00f3ry zdobyty. Z\u0142ota marchewka jest twoja.', loseSub: 'Marchewka by\u0142a tak blisko.',
-    dashFin: 'Meta!', tapTap: 'Stukaj, stukaj!'
+    dashFin: 'Meta!', tapTap: 'Stukaj, stukaj!',
+    packBtn: 'Tryb \u015bwi\u0105teczny', galaTitle: 'Nagrody specjalne', galaWait: 'Trzymaj kciuki. Patrz na telewizor.',
+    aw_fast: 'Najszybsza \u0142apka', awd_fast: v => `Najszybsza dobra odpowied\u017a: ${v} razy`,
+    aw_brain: 'T\u0119ga g\u0142owa', awd_brain: v => `Dobre odpowiedzi: ${v}`,
+    aw_sab: 'G\u0142\u00f3wny sabota\u017cysta', awd_sab: v => `U\u017cyte przeszkadzajki: ${v}`,
+    aw_streak: 'W gazie', awd_streak: v => `Dobre odpowiedzi z rz\u0119du: ${v}`,
+    aw_mini: 'Mistrz mini-gier', awd_mini: v => `Punkty w mini-grach: ${v}`,
+    aw_victim: 'Ulubiony cel', awd_victim: v => `Oberwane przeszkadzajki: ${v}`,
+    aw_slow: 'Marzyciel', awd_slow: v => `Czas min\u0105\u0142: ${v} razy`
   }
 };
 })();
