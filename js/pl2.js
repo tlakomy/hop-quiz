@@ -17,7 +17,7 @@ const more = {
     ['Czym zając różni się od królika?', 'Nie kopie nor', 'Nie ma ogona', 'Nie je trawy', 'Nie ma wąsów']
   ],
   patch: [
-    ['Z jakich owoców robi się powidła?', 'Ze śliwek', 'Z jabłek', 'Z wiśni', 'Z gruszek'],
+    ['Z jakich owoców robi się klasyczne polskie powidła?', 'Ze śliwek', 'Z jabłek', 'Z wiśni', 'Z gruszek'],
     ['Jaka roślina daje ziarna na popcorn?', 'Kukurydza', 'Pszenica', 'Ryż', 'Sorgo'],
     ['Jak nazywa się włoski makaron w kształcie kokardek?', 'Farfalle', 'Fusilli', 'Penne', 'Orecchiette'],
     ['Z czego robi się kaszę jaglaną?', 'Z prosa', 'Z jęczmienia', 'Z gryki', 'Z owsa'],

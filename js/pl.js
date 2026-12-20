@@ -14,9 +14,9 @@ window.HOP_PL = {
   ],
   qs: {
     hole: [
-      ['W gwarze \u0142owieckiej uszy zaj\u0105ca to\u2026', 'S\u0142uchy', '\u0141y\u017cki', 'Chrapy', '\u015awiece'],
-      ['W gwarze \u0142owieckiej ogon zaj\u0105ca to\u2026', 'Omyk', 'Kita', 'Chwost', 'Kwiat'],
-      ['Jak my\u015bliwi nazywaj\u0105 nogi zaj\u0105ca?', 'Skoki', 'Biegi', 'Cewki', '\u0141apy'],
+      ['W gwarze \u0142owieckiej uszy zaj\u0105ca to\u2026', 'S\u0142uchy', 'Strugi', 'Chrapy', '\u015awiece'],
+      ['W gwarze \u0142owieckiej ogon zaj\u0105ca to\u2026', 'Omyk', 'Kita', 'Chwost', 'P\u0119dzel'],
+      ['Jak my\u015bliwi nazywaj\u0105 nogi zaj\u0105ca?', 'Skoki', 'Badyle', 'Cewki', '\u0141apy'],
       ['Samiec zaj\u0105ca w gwarze \u0142owieckiej to\u2026', 'Gach', 'Byk', 'Odyniec', 'Rogacz'],
       ['W gwarze \u0142owieckiej zaj\u0105ca nazywa si\u0119 czasem\u2026', 'Kotem', 'Psem', 'Baranem', 'Kozio\u0142kiem'],
       ['Kr\u00f3liki nie s\u0105 gryzoniami. Do jakiego rz\u0119du nale\u017c\u0105?', 'Zaj\u0119czaki', 'Gryzonie', 'Owado\u017cerne', 'Drapie\u017cne'],
