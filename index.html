@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </style>
 </head>
 <body>
-<a class="mwr" href="https://runwayml.com" target="_blank" rel="noopener" aria-label="Made with Runway (opens runwayml.com)"><span>Made with</span> <b>Runway</b></a>
+<a class="mwr" href="https://runwayml.com" target="_blank" rel="noopener" aria-label="Made with Runway (opens runwayml.com)"><span>Made with</span><img src="img/runway-wordmark.svg" alt="Runway" width="94" height="24"></a>
 
 <!-- ============ Chooser: the first thing anyone sees ============ -->
 <style>
@@ -646,14 +646,16 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .lowfx .beams{display:none}
 .lowfx .snow::before{animation:none;will-change:auto}
 .lowfx .rays{animation:none}
-/* "Made with Runway": always in the bottom-right corner, black with white type per Runway's brand rules */
-.mwr{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:baseline;gap:.35em;
-  padding:.45em .95em .5em;border-radius:999px;background:#0c0c0c;color:#fff;text-decoration:none;font-family:var(--body);font-weight:600;font-size:clamp(13px,1.3vw,28px);line-height:1;
-  border:1px solid rgba(255,255,255,.28);box-shadow:0 .3em 1em rgba(0,0,0,.45);letter-spacing:.01em}
-.mwr span{opacity:.75}
-.mwr b{font-weight:800;letter-spacing:-.01em}
+/* "Made with Runway": bottom-right corner on every screen. White Runway wordmark on black, at least 24px tall,
+   with clear space around it, per runway.com/brand-guidelines. */
+.mwr{--lh:clamp(24px,1.7vw,40px);position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  display:inline-flex;align-items:center;gap:calc(var(--lh)*.6);padding:calc(var(--lh)*.5) calc(var(--lh)*.7);border-radius:calc(var(--lh)*.5);
+  background:#0c0c0c;color:#fff;text-decoration:none;font-family:var(--body);font-weight:600;font-size:calc(var(--lh)*.55);line-height:1;
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 .3em 1em rgba(0,0,0,.45)}
+.mwr span{opacity:.8;white-space:nowrap}
+.mwr img{display:block;height:var(--lh);width:auto}
 .mwr:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.ph{padding-bottom:58px}
+.ph{padding-bottom:78px}
 </style>
 
 <script src="js/qrcode.js"></script>

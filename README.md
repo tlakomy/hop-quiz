@@ -2,7 +2,7 @@
 
 A bunny quiz night for the big screen, in English and Polish. One screen is the TV; every phone is a buzzer.
 
-Made with Runway: the bunnies, host, films, pictures, music and voices were all generated with Runway. A "Made with Runway" badge sits in the bottom-right corner of every screen.
+Made with Runway: the bunnies, host, films, pictures, music and voices were all generated with Runway. A "Made with Runway" badge sits in the bottom-right corner of every screen. The Runway wordmark (`img/runway-wordmark.svg`) is a trademark of Runway; the SVG comes from the MIT-licensed `@lobehub/icons-static-svg` package and is used as Runway's brand guidelines describe (white on dark, at least 24px tall, unaltered).
 
 ## Play
 
