@@ -1,6 +1,6 @@
-// Hop Quiz: kwestie prowadz\u0105cego po polsku. Nagrania: audio/vo_pl/<klucz>.mp3.
+// Carrot Clash: kwestie prowadz\u0105cego po polsku. Nagrania: audio/vo_pl/<klucz>.mp3.
 window.HOP_VO_PL = {
-  "lobby1": "Witajcie w Hop Quizie! Telefony w d\u0142o\u0144, uszy do g\u00f3ry!",
+  "lobby1": "Witajcie w Carrot Clash! Telefony w d\u0142o\u0144, uszy do g\u00f3ry!",
   "lobby2": "\u0141apcie telefony i wybierajcie kr\u00f3liczki. Zaraz zaczynamy!",
   "lobby3": "\u015amia\u0142o, bez wstydu. Wskakujcie!",
   "start1": "Zaczynamy show! Kicamy!",

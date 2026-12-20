@@ -1,4 +1,4 @@
-// Hop Quiz interface texts in English and Polish. The TV picks the language; phones follow it.
+// Carrot Clash interface texts in English and Polish. The TV picks the language; phones follow it.
 (() => {
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th');
 window.HOP_L = {
@@ -44,7 +44,7 @@ window.HOP_L = {
     useAsTv: 'Use this screen as the TV instead',
     connecting: 'Connecting\u2026', findingLink: 'Finding the game\u2019s live link.',
     noLink: 'No live link here', noLinkSub: 'Open this game from its own page while signed in to Claude. If it was shared with you, ask the owner to invite you to it.',
-    lookTv: 'Looking for the TV\u2026', lookTvSub: 'Open Hop Quiz on the big screen and choose \u201cThis is the TV\u201d. This phone joins by itself.',
+    lookTv: 'Looking for the TV\u2026', lookTvSub: 'Open Carrot Clash on the big screen and choose \u201cThis is the TV\u201d. This phone joins by itself.',
     joinGame: 'Join a game', codeLabel: 'Room code from the TV', connect: 'Connect',
     knocking: c => `Knocking on room ${c}\u2026`, knockSub: 'Keep the TV page open. This usually takes a few seconds.', otherCode: 'Use a different code',
     noRoom: c => `No room ${c} yet`, noRoomSub: 'Check the code on the TV. The TV page has to be open before phones can join. Trying again\u2026', enterOther: 'Enter another code',
@@ -118,7 +118,7 @@ window.HOP_L = {
     useAsTv: 'U\u017cyj tego ekranu jako telewizora',
     connecting: '\u0141\u0105czenie\u2026', findingLink: 'Szukam po\u0142\u0105czenia z gr\u0105.',
     noLink: 'Brak po\u0142\u0105czenia', noLinkSub: 'Otw\u00f3rz t\u0119 gr\u0119 z jej w\u0142asnej strony, b\u0119d\u0105c zalogowanym do Claude. Je\u015bli kto\u015b ci j\u0105 udost\u0119pni\u0142, popro\u015b o zaproszenie.',
-    lookTv: 'Szukam telewizora\u2026', lookTvSub: 'Otw\u00f3rz Hop Quiz na du\u017cym ekranie i wybierz \u201eTo jest telewizor\u201d. Telefon do\u0142\u0105czy sam.',
+    lookTv: 'Szukam telewizora\u2026', lookTvSub: 'Otw\u00f3rz Carrot Clash na du\u017cym ekranie i wybierz \u201eTo jest telewizor\u201d. Telefon do\u0142\u0105czy sam.',
     joinGame: 'Do\u0142\u0105cz do gry', codeLabel: 'Kod pokoju z telewizora', connect: 'Po\u0142\u0105cz',
     knocking: c => `Pukam do pokoju ${c}\u2026`, knockSub: 'Nie zamykaj strony na telewizorze. To zwykle trwa kilka sekund.', otherCode: 'Wpisz inny kod',
     noRoom: c => `Nie ma jeszcze pokoju ${c}`, noRoomSub: 'Sprawd\u017a kod na telewizorze. Strona na telewizorze musi by\u0107 otwarta, zanim do\u0142\u0105cz\u0105 telefony. Pr\u00f3buj\u0119 dalej\u2026', enterOther: 'Wpisz inny kod',

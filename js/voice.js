@@ -1,7 +1,7 @@
-// Hop Quiz host lines. Each key has a recording in audio/vo/<key>.mp3; the text is shown in his speech bubble.
+// Carrot Clash host lines. Each key has a recording in audio/vo/<key>.mp3; the text is shown in his speech bubble.
 // Keys are grouped by their name without the number (read1, read2... are all 'read').
 window.HOP_VO = {
-  "lobby1": "Welcome to Hop Quiz! Phones out, ears up!",
+  "lobby1": "Welcome to Carrot Clash! Phones out, ears up!",
   "lobby2": "Grab your phones and pick a bunny. The show is about to start!",
   "lobby3": "Don\u2019t be shy. Hop on in!",
   "start1": "It\u2019s showtime! Let\u2019s get hopping!",

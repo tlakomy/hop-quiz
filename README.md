@@ -1,13 +1,15 @@
-# Hop Quiz
+# Carrot Clash
 
 A bunny quiz night for the big screen, in English and Polish. One screen is the TV; every phone is a buzzer.
+
+Made with Runway: the bunnies, host, films, pictures, music and voices were all generated with Runway. A "Made with Runway" badge sits in the bottom-right corner of every screen.
 
 ## Play
 
 1. Open the site on the TV (or a laptop plugged into it) and choose **This is the TV**.
 2. On the TV, pick the language and how long the game should run (about 10, 20 or 30 minutes).
 3. Players scan the code on the TV, or open the same address and type the 4-letter room code.
-4. Pick a bunny, then anyone taps **Start the game**. Click once on the TV to turn sound on.
+4. Pick a bunny, then anyone taps **Start the game**.
 
 No accounts and no server: the TV browser hosts the room and phones connect to it directly
 (WebRTC, brokered by the public PeerJS service). Everyone needs internet access; being on the

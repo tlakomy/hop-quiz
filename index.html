@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Hop Quiz</title>
-<meta name="claude:search" content="Hop Quiz is a party trivia game with animated bunny characters, in English and Polish, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks one of twelve bunnies, votes on categories, plays tricks on rivals, answers picture rounds and plays five mini-games: ordering, matching, true or false, closest guess and a tapping race. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
-<meta name="description" content="Hop Quiz: a bunny quiz night for the big screen. The TV runs the show and every phone is a buzzer.">
+<title>Carrot Clash</title>
+<meta name="claude:search" content="Carrot Clash is a party trivia game with animated bunny characters, in English and Polish, in the style of TV-and-phone quiz games. One screen is the TV and shows the host, questions, pictures and scores; each player joins on a phone with a room code, picks one of twelve bunnies, votes on categories, plays tricks on rivals, answers picture rounds and plays five mini-games: ordering, matching, true or false, closest guess and a tapping race. Dark plum game-show stage with carrot-orange accents. Also called a quiz night game, pub quiz or couch party game.">
+<meta name="description" content="Carrot Clash: a bunny quiz night for the big screen. The TV runs the show and every phone is a buzzer.">
 <link rel="icon" href="img/trophy.webp">
 <link rel="preload" href="fonts/titan-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,6 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </style>
 </head>
 <body>
+<a class="mwr" href="https://runwayml.com" target="_blank" rel="noopener" aria-label="Made with Runway (opens runwayml.com)"><span>Made with</span> <b>Runway</b></a>
 
 <!-- ============ Chooser: the first thing anyone sees ============ -->
 <style>
@@ -71,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .ch-cast img.host{height:clamp(72px,14.5vw,min(225px,30vh));z-index:1}
 </style>
 <main id="chooser" class="chooser">
-  <img class="ch-logo" src="img/logo.webp" alt="Hop Quiz" width="900" height="733">
+  <img class="ch-logo" src="img/logo.webp" alt="Carrot Clash" width="900" height="719">
   <div class="ch-lang" role="group" aria-label="Language / Język"><button type="button" data-lang="en">English</button><button type="button" data-lang="pl">Polski</button></div>
   <p class="ch-tag" data-t="ch_tag">A quiz night for the big screen. The TV runs the show and every phone is a buzzer. Which one is this?</p>
   <div class="ch-btns">
@@ -271,7 +272,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="snow" aria-hidden="true"></div>
   <header class="tv-top">
-    <img class="tv-logo" src="img/logo.webp" alt="Hop Quiz">
+    <img class="tv-logo" src="img/logo.webp" alt="Carrot Clash">
     <div class="tv-round" id="tvRound"></div>
     <div class="tv-timer" id="tvTimer" hidden><span id="tvSecs"></span><i id="tvBar"></i></div>
   </header>
@@ -359,7 +360,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 <div id="ph" class="ph" hidden>
   <div class="snow" aria-hidden="true"></div>
   <header class="ph-top">
-    <img class="lg" src="img/logo.webp" alt="Hop Quiz">
+    <img class="lg" src="img/logo.webp" alt="Carrot Clash">
     <div class="ph-me" id="phMe"></div>
   </header>
   <main class="ph-main" id="phMain"></main>
@@ -645,6 +646,14 @@ button.card3:hover{transform:translateY(-.25em) rotate(-1deg)}
 .lowfx .beams{display:none}
 .lowfx .snow::before{animation:none;will-change:auto}
 .lowfx .rays{animation:none}
+/* "Made with Runway": always in the bottom-right corner, black with white type per Runway's brand rules */
+.mwr{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:baseline;gap:.35em;
+  padding:.45em .95em .5em;border-radius:999px;background:#0c0c0c;color:#fff;text-decoration:none;font-family:var(--body);font-weight:600;font-size:clamp(13px,1.3vw,28px);line-height:1;
+  border:1px solid rgba(255,255,255,.28);box-shadow:0 .3em 1em rgba(0,0,0,.45);letter-spacing:.01em}
+.mwr span{opacity:.75}
+.mwr b{font-weight:800;letter-spacing:-.01em}
+.mwr:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ph{padding-bottom:58px}
 </style>
 
 <script src="js/qrcode.js"></script>
