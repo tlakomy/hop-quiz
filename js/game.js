@@ -23,7 +23,7 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.3';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.3.1';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, reveal: 8.5, climb: 17 };
 const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
@@ -84,7 +84,9 @@ const bname = b => (D().bun && D().bun[b]) || BUN_EN[b] || '';
 const catOf = id => (id === 'xmas' && D().x ? D().x.cat : (D().cats || []).find(c => c.id === id)) || { id, n: '', d: '' };
 const num = v => (+v || 0).toLocaleString(LG);
 const mini = b => `<img src="img/b${b}.webp" alt="">`;
-const anim = (b, state, cls) => `<img ${cls ? `class="${cls}" ` : ''}src="anim/b${b}_${state}.webp" data-fb="img/b${b}.webp" alt="${esc(bname(b))}">`;
+/* Bump ANIM_V whenever animation files are replaced, so screens do not keep showing cached old ones. */
+const ANIM_V = 2;
+const anim = (b, state, cls) => `<img ${cls ? `class="${cls}" ` : ''}src="anim/b${b}_${state}.webp?a=${ANIM_V}" data-fb="img/b${b}.webp" alt="${esc(bname(b))}">`;
 const ICP = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
@@ -306,7 +308,7 @@ function host(group) {
   voice(TV.bag[bk].pop());
 }
 function say(text) { const el = $('#hostSay'); if (el) { el.textContent = text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
-function hostPose(state) { if (TV.host === state) return; TV.host = state; const im = $('#hostImg'); im.classList.remove('fb'); im.dataset.fb = 'img/host.webp'; im.src = 'anim/host_' + state + '.webp'; }
+function hostPose(state) { if (TV.host === state) return; TV.host = state; const im = $('#hostImg'); im.classList.remove('fb'); im.dataset.fb = 'img/host.webp'; im.src = 'anim/host_' + state + '.webp?a=' + ANIM_V; }
 function wipe() { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
 function flash(cls) { const f = $('#flash'); f.className = 'flash'; void f.offsetWidth; f.classList.add('go', cls || 'w'); }
 
