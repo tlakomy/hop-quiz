@@ -60,6 +60,7 @@ It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pa
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.3.2 - every bunny's animations rebuilt at higher resolution
 - 1.3 - finale to 50 steps; smaller bonus for a run of right answers (+20 a step, up to +100); sharper host and Disco Clover animations; Christmas ordering sets now follow the calendar
 - 1.2.1 - TVs that can show only one film at a time: the background film is unloaded before the intro and the winner's film, so those are no longer an empty frame
 - 1.2 - Top five mini-game; four new categories (video games, the 1990s, the 2000s, the human body), each with its own card and tune
