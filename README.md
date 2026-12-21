@@ -66,6 +66,7 @@ During a game every phone has a pause button next to the logo, and the TV has on
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.6.1 - true-or-false statements that repeated a quiz or closest-guess fact replaced with new ones
 - 1.6 - 50 more picture questions (102 in each language); content review: reworded or replaced questions, and no fact now appears both as a quiz question and as a closest-guess question
 - 1.5 - pause from the TV or any phone; the winner's celebration is an animated picture instead of a film, so TVs that showed an empty frame now show it
 - 1.4 - five arcade mini-games: Carrot patch, Quick paws, Tug of war, Stopwatch, Carrot toss
