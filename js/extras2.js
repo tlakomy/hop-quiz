@@ -50,7 +50,7 @@ window.HOP_GUESS = [
   ['How tall is the Eiffel Tower, in metres?', 330, 100, 600, 5, 'm'],
   ['In which year did the first iPhone go on sale?', 2007, 1995, 2015, 1, ''],
   ['How many countries are members of the United Nations?', 193, 100, 300, 1, ''],
-  ['How many teeth does an adult normally have, wisdom teeth included?', 32, 10, 50, 1, ''],
+  ['How many bones are in one human hand, wrist included?', 27, 5, 60, 1, ''],
   ['How high is Mount Everest, in metres?', 8849, 5000, 12000, 50, 'm'],
   ['How many days does the Moon take to orbit the Earth?', 27, 5, 60, 1, 'days'],
   ['How many elements are in the periodic table?', 118, 50, 200, 1, ''],
@@ -59,7 +59,7 @@ window.HOP_GUESS = [
   ['How many of a piano\u2019s 88 keys are black?', 36, 10, 70, 1, ''],
   ['What percentage of the Earth\u2019s surface is covered by water?', 71, 30, 100, 1, '%'],
   ['How many time zones does Russia have?', 11, 1, 24, 1, ''],
-  ['In which year was the first Harry Potter book published?', 1997, 1980, 2010, 1, ''],
+  ['In which year did the Chernobyl nuclear disaster happen?', 1986, 1960, 2005, 1, ''],
   ['How long is the equator, in thousands of kilometres?', 40, 10, 100, 1, 'thousand km']
 ];
 })();

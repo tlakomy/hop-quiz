@@ -40,7 +40,7 @@ const more = {
     ['Who was the first human in space?', 'Yuri Gagarin', 'Alan Shepard', 'Neil Armstrong', 'Gherman Titov'],
     ['The Hundred Years\u2019 War was fought mainly between which two kingdoms?', 'England and France', 'Spain and Portugal', 'France and Austria', 'England and Scotland'],
     ['Which Roman city was buried by Mount Vesuvius in AD 79?', 'Pompeii', 'Troy', 'Carthage', 'Ephesus'],
-    ['Who was the last pharaoh of ancient Egypt?', 'Cleopatra VII', 'Nefertiti', 'Tutankhamun', 'Ramesses II'],
+    ['Who is usually counted as the last active pharaoh of ancient Egypt?', 'Cleopatra VII', 'Nefertiti', 'Tutankhamun', 'Ramesses II'],
     ['Which Polish astronomer put the Sun, not the Earth, at the centre in a book published in 1543?', 'Nicolaus Copernicus', 'Johannes Kepler', 'Tycho Brahe', 'Galileo Galilei'],
     ['The Viking Leif Erikson is thought to have reached which continent around the year 1000?', 'North America', 'Africa', 'Asia', 'South America'],
     ['Which empire did Genghis Khan found?', 'The Mongol Empire', 'The Ottoman Empire', 'The Persian Empire', 'The Mughal Empire'],

@@ -106,7 +106,7 @@ PL.sorts.push(
   ['Od najmniejszego do najwi\u0119kszego instrumentu', [['Skrzypce', 'ok. 60 cm'], ['Alt\u00f3wka', 'ok. 68 cm'], ['Wiolonczela', 'ok. 120 cm'], ['Kontrabas', 'ok. 180 cm']]],
   ['Od najwcze\u015bniej urodzonego kompozytora', [['Jan Sebastian Bach', '1685'], ['Ludwig van Beethoven', '1770'], ['Fryderyk Chopin', '1810'], ['Piotr Czajkowski', '1840']]],
   ['Od najwcze\u015bniejszego wydarzenia w Polsce', [['Unia lubelska', '1569'], ['Pierwszy rozbi\u00f3r Polski', '1772'], ['Powstanie styczniowe', '1863'], ['Obrady Okr\u0105g\u0142ego Sto\u0142u', '1989']]],
-  ['Od najkr\u00f3tszej do najd\u0142u\u017cszej polskiej rzeki', [['Pilica', 'ok. 330 km'], ['Bug', 'ok. 770 km'], ['Odra', 'ok. 850 km'], ['Wis\u0142a', 'ok. 1050 km']]]
+  ['Od najkr\u00f3tszej do najd\u0142u\u017cszej polskiej rzeki', [['Pilica', 'ok. 320 km'], ['Bug', 'ok. 770 km'], ['Odra', 'ok. 850 km'], ['Wis\u0142a', 'ok. 1050 km']]]
 );
 
 /* ---------- pairs: [instruction, [[left, right] x4]] ---------- */
@@ -158,7 +158,7 @@ window.HOP_TF.push(
   ['More around the world', [['Mount Everest is in the Alps.', false], ['The Sahara is the largest hot desert.', true], ['Canada has the longest coastline of any country.', true], ['The Amazon flows into the Pacific.', false], ['Europe and Asia are joined by land.', true], ['Reykjav\u00edk is the capital of Norway.', false]]],
   ['Language facts', [['The English alphabet has 26 letters.', true], ['The Polish alphabet has 32 letters.', true], ['Esperanto is an invented language.', true], ['Latin is the official language of Italy.', false], ['The official language of Brazil is Spanish.', false], ['The word \u201calphabet\u201d comes from the first two Greek letters.', true]]],
   ['Plant facts', [['Bamboo is a grass.', true], ['Mushrooms are plants.', false], ['To a botanist, a banana is a berry.', true], ['Cacti come from Africa.', false], ['A tree gets most of its weight from the soil.', false], ['Sunflowers can grow taller than an adult.', true]]],
-  ['More about the body', [['Fingernails grow faster than toenails.', true], ['The largest organ of the body is the liver.', false], ['An adult has 206 bones.', true], ['The human heart has two chambers.', false], ['You are a little taller in the morning than in the evening.', true], ['Adults normally have 28 teeth plus four wisdom teeth.', true]]],
+  ['More about the body', [['Fingernails grow faster than toenails.', true], ['The largest organ of the body is the liver.', false], ['Humans have more than 600 muscles.', true], ['The human heart has two chambers.', false], ['You are a little taller in the morning than in the evening.', true], ['Adults normally have 28 teeth plus four wisdom teeth.', true]]],
   ['Europe facts', [['Vatican City is the smallest country in the world.', true], ['Switzerland is a member of the European Union.', false], ['The Channel Tunnel links Britain and France.', true], ['Lisbon is the capital of Spain.', false], ['Iceland has no standing army.', true], ['The Danube flows through ten countries.', true]]],
   ['Number facts', [['A prime number has exactly two divisors.', true], ['Pi is exactly 3.14.', false], ['A right angle has 90 degrees.', true], ['One is a prime number.', false], ['A century has ten decades.', true], ['Half of a quarter is an eighth.', true]]],
   ['Bug facts', [['Spiders are insects.', false], ['Only female mosquitoes bite.', true], ['Ants can carry many times their own weight.', true], ['A ladybird\u2019s spots show how old it is.', false], ['Caterpillars turn into butterflies or moths.', true], ['Insects have eight legs.', false]]],
@@ -173,63 +173,63 @@ PL.tf.push(
   ['Jeszcze dooko\u0142a \u015bwiata', [['Mount Everest le\u017cy w Alpach.', false], ['Sahara jest najwi\u0119ksz\u0105 gor\u0105c\u0105 pustyni\u0105.', true], ['Kanada ma najd\u0142u\u017csz\u0105 lini\u0119 brzegow\u0105 na \u015bwiecie.', true], ['Amazonka uchodzi do Pacyfiku.', false], ['Europa i Azja s\u0105 po\u0142\u0105czone l\u0105dem.', true], ['Reykjav\u00edk jest stolic\u0105 Norwegii.', false]]],
   ['Fakty o j\u0119zykach', [['Alfabet angielski ma 26 liter.', true], ['Alfabet polski ma 32 litery.', true], ['Esperanto jest j\u0119zykiem sztucznym.', true], ['\u0141acina jest j\u0119zykiem urz\u0119dowym W\u0142och.', false], ['J\u0119zykiem urz\u0119dowym Brazylii jest hiszpa\u0144ski.', false], ['S\u0142owo \u201ealfabet\u201d pochodzi od dw\u00f3ch pierwszych liter greckich.', true]]],
   ['Fakty o ro\u015blinach', [['Bambus jest traw\u0105.', true], ['Grzyby s\u0105 ro\u015blinami.', false], ['Dla botanika banan jest jagod\u0105.', true], ['Kaktusy pochodz\u0105 z Afryki.', false], ['Drzewo czerpie wi\u0119kszo\u015b\u0107 swojej masy z gleby.', false], ['S\u0142onecznik mo\u017ce urosn\u0105\u0107 wy\u017cej ni\u017c doros\u0142y cz\u0142owiek.', true]]],
-  ['Jeszcze o ciele', [['Paznokcie u r\u0105k rosn\u0105 szybciej ni\u017c u n\u00f3g.', true], ['Najwi\u0119kszym narz\u0105dem cia\u0142a jest w\u0105troba.', false], ['Doros\u0142y cz\u0142owiek ma 206 ko\u015bci.', true], ['Serce cz\u0142owieka le\u017cy po prawej stronie klatki piersiowej.', false], ['Rano jeste\u015b odrobin\u0119 wy\u017cszy ni\u017c wieczorem.', true], ['Doros\u0142y ma zwykle 28 z\u0119b\u00f3w i cztery \u00f3semki.', true]]],
+  ['Jeszcze o ciele', [['Paznokcie u r\u0105k rosn\u0105 szybciej ni\u017c u n\u00f3g.', true], ['Najwi\u0119kszym narz\u0105dem cia\u0142a jest w\u0105troba.', false], ['Cz\u0142owiek ma ponad 600 mi\u0119\u015bni.', true], ['Serce cz\u0142owieka le\u017cy po prawej stronie klatki piersiowej.', false], ['Rano jeste\u015b odrobin\u0119 wy\u017cszy ni\u017c wieczorem.', true], ['Doros\u0142y ma zwykle 28 z\u0119b\u00f3w i cztery \u00f3semki.', true]]],
   ['Fakty o Europie', [['Watykan jest najmniejszym pa\u0144stwem \u015bwiata.', true], ['Szwajcaria nale\u017cy do Unii Europejskiej.', false], ['Eurotunel \u0142\u0105czy Wielk\u0105 Brytani\u0119 z Francj\u0105.', true], ['Lizbona jest stolic\u0105 Hiszpanii.', false], ['Islandia nie ma sta\u0142ej armii.', true], ['Dunaj p\u0142ynie przez dziesi\u0119\u0107 pa\u0144stw.', true]]],
   ['Fakty o liczbach', [['Liczba pierwsza ma dok\u0142adnie dwa dzielniki.', true], ['Liczba pi to dok\u0142adnie 3,14.', false], ['K\u0105t prosty ma 90 stopni.', true], ['Jeden jest liczb\u0105 pierwsz\u0105.', false], ['Wiek to dziesi\u0119\u0107 dekad.', true], ['Po\u0142owa \u0107wiartki to jedna \u00f3sma.', true]]],
   ['Owady i sp\u00f3\u0142ka', [['Paj\u0105ki s\u0105 owadami.', false], ['K\u0105saj\u0105 tylko samice komar\u00f3w.', true], ['Mr\u00f3wka ud\u017awignie wielokrotno\u015b\u0107 w\u0142asnej wagi.', true], ['Kropki biedronki zdradzaj\u0105 jej wiek.', false], ['G\u0105sienice zmieniaj\u0105 si\u0119 w motyle lub \u0107my.', true], ['Owady maj\u0105 osiem n\u00f3g.', false]]],
   ['Fakty o pogodzie', [['Piorun jest gor\u0119tszy ni\u017c powierzchnia S\u0142o\u0144ca.', true], ['P\u0142atki \u015bniegu maj\u0105 sze\u015bciok\u0105tn\u0105 symetri\u0119.', true], ['Huragany na obu p\u00f3\u0142kulach kr\u0119c\u0105 si\u0119 w t\u0119 sam\u0105 stron\u0119.', false], ['Mg\u0142a to chmura przy ziemi.', true], ['Oko cyklonu to jego najgwa\u0142towniejsza cz\u0119\u015b\u0107.', false], ['Grzmot to odg\u0142os pioruna.', true]]],
-  ['Polskie fakty', [['Wis\u0142a jest najd\u0142u\u017csz\u0105 rzek\u0105 Polski.', true], ['Warszawa by\u0142a stolic\u0105 Polski od zawsze.', false], ['Polska graniczy z siedmioma pa\u0144stwami.', true], ['Rysy s\u0105 najwy\u017cszym szczytem ca\u0142ych Tatr.', false], ['Maria Sk\u0142odowska-Curie dosta\u0142a dwie Nagrody Nobla.', true], ['Ba\u0142tyk jest bardziej s\u0142ony ni\u017c Morze \u015ar\u00f3dziemne.', false]]]
+  ['Polskie fakty', [['Wis\u0142a jest najd\u0142u\u017csz\u0105 rzek\u0105 Polski.', true], ['Warszawa by\u0142a stolic\u0105 Polski od zawsze.', false], ['Polska graniczy z siedmioma pa\u0144stwami.', true], ['Rysy s\u0105 najwy\u017cszym szczytem ca\u0142ych Tatr.', false], ['Maria Sk\u0142odowska-Curie dosta\u0142a dwie Nagrody Nobla.', true], ['Hel jest wysp\u0105.', false]]]
 );
 
 /* ---------- closest guess: [question, answer, lowest, highest, step, unit] ---------- */
 window.HOP_GUESS.push(
-  ['How many bones does an adult human have?', 206, 100, 400, 1, ''],
-  ['In which year did the Berlin Wall come down?', 1989, 1960, 2005, 1, ''],
+  ['How many floors does the Empire State Building have?', 102, 40, 160, 1, ''],
+  ['In which year was the Eiffel Tower completed?', 1889, 1850, 1930, 1, ''],
   ['How long is a marathon, to the nearest kilometre?', 42, 10, 80, 1, 'km'],
-  ['How many hearts does an octopus have?', 3, 1, 10, 1, ''],
+  ['How many tiles are in a standard double-six domino set?', 28, 10, 60, 1, ''],
   ['How many stars are on the flag of the European Union?', 12, 5, 30, 1, ''],
   ['How many squares are on a chessboard?', 64, 20, 120, 1, ''],
-  ['In which year did the Titanic sink?', 1912, 1880, 1940, 1, ''],
-  ['How many legs does a lobster have?', 10, 2, 20, 1, ''],
+  ['In which year did the Wright brothers make their first powered flight?', 1903, 1870, 1940, 1, ''],
+  ['How many spaces are on a Monopoly board?', 40, 20, 80, 1, ''],
   ['How fast does sound travel in air, in metres per second?', 340, 100, 1000, 10, 'm/s'],
   ['How many years did the Hundred Years\u2019 War last?', 116, 80, 150, 1, 'years'],
-  ['How many letters are in the Greek alphabet?', 24, 10, 40, 1, ''],
-  ['In which year did euro notes and coins come into use?', 2002, 1990, 2012, 1, ''],
+  ['How many countries share a land border with Germany?', 9, 2, 15, 1, ''],
+  ['How many years did Queen Elizabeth II reign?', 70, 40, 90, 1, 'years'],
   ['How many symphonies did Beethoven complete?', 9, 1, 20, 1, ''],
   ['How many countries are in the European Union?', 27, 10, 40, 1, ''],
   ['How long is the Great Wall of China, in thousands of kilometres?', 21, 2, 40, 1, 'thousand km'],
-  ['At how many degrees Fahrenheit does water boil?', 212, 100, 300, 1, '\u00b0F'],
+  ['How many days does Mercury take to orbit the Sun?', 88, 20, 400, 1, 'days'],
   ['How many cards are in a standard deck, without jokers?', 52, 20, 80, 1, ''],
   ['In which year were the first modern Olympic Games held?', 1896, 1850, 1930, 1, ''],
   ['How many teeth does an adult cat have?', 30, 10, 50, 1, ''],
   ['How deep is the deepest point of the ocean, in metres?', 11000, 5000, 15000, 100, 'm'],
-  ['How many dots are there on a pair of dice?', 42, 20, 60, 1, ''],
-  ['How many chromosomes does a human cell normally have?', 46, 10, 80, 1, '']
+  ['How long is the Channel Tunnel, to the nearest kilometre?', 50, 10, 120, 1, 'km'],
+  ['Roughly every how many years does Halley\u2019s Comet return?', 76, 20, 150, 1, 'years']
 );
 PL.guess.push(
-  ['Ile ko\u015bci ma doros\u0142y cz\u0142owiek?', 206, 100, 400, 1, ''],
-  ['W kt\u00f3rym roku upad\u0142 mur berli\u0144ski?', 1989, 1960, 2005, 1, ''],
+  ['Ile pi\u0119ter ma Empire State Building?', 102, 40, 160, 1, ''],
+  ['W kt\u00f3rym roku uko\u0144czono budow\u0119 wie\u017cy Eiffla?', 1889, 1850, 1930, 1, ''],
   ['Ile kilometr\u00f3w ma maraton, w zaokr\u0105gleniu?', 42, 10, 80, 1, 'km'],
-  ['Ile serc ma o\u015bmiornica?', 3, 1, 10, 1, ''],
+  ['Ile kamieni ma standardowy komplet domina?', 28, 10, 60, 1, ''],
   ['Ile gwiazd jest na fladze Unii Europejskiej?', 12, 5, 30, 1, ''],
-  ['W kt\u00f3rym roku zaton\u0105\u0142 Titanic?', 1912, 1880, 1940, 1, ''],
+  ['W kt\u00f3rym roku bracia Wright odbyli pierwszy lot samolotem z silnikiem?', 1903, 1870, 1940, 1, ''],
   ['Ile n\u00f3g ma homar?', 10, 2, 20, 1, ''],
   ['Ile metr\u00f3w na sekund\u0119 pokonuje d\u017awi\u0119k w powietrzu?', 340, 100, 1000, 10, 'm/s'],
   ['Ile lat trwa\u0142a wojna stuletnia?', 116, 80, 150, 1, 'lat'],
   ['Ile liter ma alfabet grecki?', 24, 10, 40, 1, ''],
-  ['W kt\u00f3rym roku do obiegu wesz\u0142y banknoty i monety euro?', 2002, 1990, 2012, 1, ''],
+  ['Ile lat panowa\u0142a kr\u00f3lowa El\u017cbieta II?', 70, 40, 90, 1, 'lat'],
   ['Ile symfonii uko\u0144czy\u0142 Beethoven?', 9, 1, 20, 1, ''],
   ['Ile pa\u0144stw nale\u017cy do Unii Europejskiej?', 27, 10, 40, 1, ''],
   ['Ile tysi\u0119cy kilometr\u00f3w ma Wielki Mur Chi\u0144ski?', 21, 2, 40, 1, 'tys. km'],
   ['W ilu stopniach Fahrenheita wrze woda?', 212, 100, 300, 1, '\u00b0F'],
-  ['Ile kart ma zwyk\u0142a talia bez d\u017coker\u00f3w?', 52, 20, 80, 1, ''],
+  ['Ile p\u00f3l ma plansza do gry Monopoly?', 40, 20, 80, 1, ''],
   ['W kt\u00f3rym roku odby\u0142y si\u0119 pierwsze nowo\u017cytne igrzyska olimpijskie?', 1896, 1850, 1930, 1, ''],
   ['Ile z\u0119b\u00f3w ma doros\u0142y kot?', 30, 10, 50, 1, ''],
   ['Ile metr\u00f3w ma najg\u0142\u0119bsze miejsce w oceanie?', 11000, 5000, 15000, 100, 'm'],
-  ['Ile oczek jest razem na dw\u00f3ch kostkach do gry?', 42, 20, 60, 1, ''],
-  ['Ile chromosom\u00f3w ma zwykle kom\u00f3rka cz\u0142owieka?', 46, 10, 80, 1, ''],
-  ['W kt\u00f3rym roku odby\u0142 si\u0119 chrzest Polski?', 966, 800, 1200, 1, ''],
+  ['Z iloma pa\u0144stwami granicz\u0105 Niemcy?', 9, 2, 15, 1, ''],
+  ['Ile dni Merkury okr\u0105\u017ca S\u0142o\u0144ce?', 88, 20, 400, 1, 'dni'],
+  ['Ile metr\u00f3w ma Pa\u0142ac Kultury i Nauki w Warszawie, razem z iglic\u0105?', 237, 100, 400, 1, 'm'],
   ['Ile wojew\u00f3dztw ma Polska?', 16, 5, 50, 1, ''],
-  ['Ile lat Polski nie by\u0142o na mapie w czasie zabor\u00f3w?', 123, 50, 200, 1, 'lat']
+  ['Mniej wi\u0119cej co ile lat wraca kometa Halleya?', 76, 20, 150, 1, 'lat']
 );
 })();

@@ -197,7 +197,7 @@ const PL = {
       ['Co oznacza skrót USB?', 'Uniwersalna magistrala szeregowa', 'Ujednolicony system baterii', 'Ultraszybkie łącze', 'Układ sterowania bramką'],
       ['Przeciw jakiej chorobie Edward Jenner opracował w 1796 roku pionierską szczepionkę?', 'Przeciw ospie prawdziwej', 'Przeciw polio', 'Przeciw wściekliźnie', 'Przeciw odrze'],
       ['Jaki przyrząd Galileusz skierował w niebo w 1609 roku?', 'Lunetę', 'Mikroskop', 'Barometr', 'Sekstant'],
-      ['Który polski chemik opracował metodę otrzymywania kryształów krzemu, dziś podstawę elektroniki?', 'Jan Czochralski', 'Ignacy Łukasiewicz', 'Marian Rejewski', 'Stefan Banach'],
+      ['Kt\u00f3ry polski chemik opracowa\u0142 metod\u0119 wytwarzania monokryszta\u0142\u00f3w, stosowan\u0105 dzi\u015b przy produkcji krzemu dla elektroniki?', 'Jan Czochralski', 'Ignacy \u0141ukasiewicz', 'Marian Rejewski', 'Stefan Banach'],
       ['Co oznacza „bug” w programie komputerowym?', 'Błąd w kodzie', 'Ukrytą funkcję', 'Kopię zapasową', 'Program antywirusowy'],
       ['Która firma stworzyła system Windows?', 'Microsoft', 'IBM', 'Apple', 'Intel'],
       ['Co oznacza skrót AI?', 'Sztuczna inteligencja', 'Automatyczny internet', 'Analogowy interfejs', 'Zaawansowana informatyka']
