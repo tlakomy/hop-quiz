@@ -57,10 +57,15 @@ If the TV page or a phone is reloaded by accident, it drops back into the same g
 
 It is a static site: any static host works (GitHub Pages, Netlify, Cloudflare Pages).
 
+## Pause
+
+During a game every phone has a pause button next to the logo, and the TV has one in the top bar (or press P). The clock, the music and the phones' own timers all stop, the question is covered, and anyone can resume. There is no pause in the lobby or on the final screen.
+
 ## Versions
 
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
+- 1.5 - pause from the TV or any phone; the winner's celebration is an animated picture instead of a film, so TVs that showed an empty frame now show it
 - 1.4 - five arcade mini-games: Carrot patch, Quick paws, Tug of war, Stopwatch, Carrot toss
 - 1.3.2 - every bunny's animations rebuilt at higher resolution
 - 1.3 - finale to 50 steps; smaller bonus for a run of right answers (+20 a step, up to +100); sharper host and Disco Clover animations; Christmas ordering sets now follow the calendar

@@ -25,7 +25,7 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.4';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.5';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, whack: 20, reflex: 26, tug: 19, stop: 15, throw: 26, reveal: 8.5, climb: 17 };
 const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
@@ -88,6 +88,7 @@ const num = v => (+v || 0).toLocaleString(LG);
 const mini = b => `<img src="img/b${b}.webp" alt="">`;
 /* Bump ANIM_V whenever animation files are replaced, so screens do not keep showing cached old ones. */
 const ANIM_V = 3;
+const winUrl = b => 'anim/win_b' + b + '.webp?a=' + ANIM_V;
 const anim = (b, state, cls) => `<img ${cls ? `class="${cls}" ` : ''}src="anim/b${b}_${state}.webp?a=${ANIM_V}" data-fb="img/b${b}.webp" alt="${esc(bname(b))}">`;
 const ICP = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
@@ -179,14 +180,14 @@ const AUD = {};
 const SFX = ['correct', 'wrong', 'splat', 'fanfare', 'boing', 'drumroll'];
 const SND = { ac: null, ok: false, buf: new Map(), wait: new Map(), tr: {}, pos: {}, out: null, bus: null };
 function sndInit() {
-  if (SND.ac) { try { if (SND.ac.state !== 'running') SND.ac.resume(); } catch {} return; }
+  if (SND.ac) { try { if (SND.ac.state !== 'running' && !TV.G.pz) SND.ac.resume(); } catch {} return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC && window.fetch) try {
     const ac = SND.ac = new AC();
     SND.out = ac.createGain(); SND.out.connect(ac.destination);
     SND.bus = ac.createGain(); SND.bus.connect(SND.out);            // music; dips while the host speaks
     SND.ok = true; if (ac.state !== 'running') ac.resume();
-    document.addEventListener('visibilitychange', () => { try { if (!document.hidden && ac.state !== 'running') ac.resume(); } catch {} });
+    document.addEventListener('visibilitychange', () => { try { if (!document.hidden && ac.state !== 'running' && !TV.G.pz) ac.resume(); } catch {} });
     for (const k of SFX) sndLoad('audio/' + k + '.mp3', true).catch(() => {});
   } catch { SND.ok = false; }
   if (!SND.ok && !AUD.correct) {
@@ -245,7 +246,7 @@ function mixStep() {
   let moving = false;
   if (Math.abs(MIX.dk - MIX.dkWant) > .02) { MIX.dk += (MIX.dkWant - MIX.dk) * .3; moving = true; } else MIX.dk = MIX.dkWant;
   for (const m of Object.keys(MUS)) { const a = AUD[m]; if (!a) continue;
-    const want = TV.sound && TV.music === m ? 1 : 0, cur = MIX.lv[m] || 0;
+    const want = TV.sound && TV.music === m && !TV.G.pz ? 1 : 0, cur = MIX.lv[m] || 0;
     const next = Math.abs(want - cur) <= .1 ? want : cur + (want > cur ? .1 : -.1);
     MIX.lv[m] = next; if (next !== want) moving = true;
     try { a.volume = Math.max(0, Math.min(1, MUS[m] * next * MIX.dk)); } catch {}
@@ -262,7 +263,26 @@ function duck(on) {
   MIX.dkWant = on ? low : 1; mixKick();
 }
 function bed() { return TV.G.pk === 'x' && D().x ? 'xmas' : TV.bedTrack || 'lobby'; }
-function later(ms, f) { const n = TV.G.n; setTimeout(() => { if (TV.G.n === n) f(); }, ms); }
+/* Runs f later in the same phase. While the game is paused it waits. */
+function later(ms, f) { const n = TV.G.n; (function go(w) { setTimeout(() => { if (TV.G.n !== n) return; if (TV.G.pz) return go(300); f(); }, w); })(ms); }
+/* ---- pause: any phone or the TV can stop the clock; nothing is lost and every timer picks up where it was ---- */
+const canPause = () => !['lobby', 'end'].includes(TV.G.ph);
+function pzShow() {
+  const G = TV.G, on = !!G.pz, b = $('#tvPzBtn');
+  $('#tv').classList.toggle('pz', on); $('#tvPz').hidden = !on; $('#tvPzBy').textContent = on && G.pzBy ? t('pausedBy', G.pzBy) : '';
+  if (b) b.hidden = on || ['lobby', 'end', 'intro'].includes(G.ph);
+}
+function tvPause(on, by) {
+  const G = TV.G, now = Date.now(); on = !!on;
+  if (on === !!G.pz || (on && !canPause()) || now - (TV.pzT || 0) < 700) return false;
+  TV.pzT = now;
+  if (on) { G.pz = 1; G.pzBy = by || ''; TV.pzAt = now; }
+  else { const d = now - TV.pzAt; delete G.pz; delete G.pzBy; TV.t0 += d; if (TV.end) TV.end += d; if (TV.g0) TV.g0 += d; }
+  if (SND.ok) { try { if (on) SND.ac.suspend(); else SND.ac.resume(); } catch {} } else mixKick();
+  const v = $('#filmV'); if (G.ph === 'intro' && v && v.getAttribute('src')) try { if (on) v.pause(); else { const q = v.play(); if (q && q.catch) q.catch(() => {}); } } catch {}
+  tvPush(); pzShow();
+  return true;
+}
 /* Each bunny has its own voice: a hello, two cheers, two groans and a winner's line. */
 function bsay(b, key) {
   const set = (D().bv || [])[b]; if (!set || !set[key]) return '';
@@ -368,7 +388,7 @@ function tvRestore() {
     const s = JSON.parse(sessionStorage.getItem('hopquiz.tv') || 'null');
     if (!s || Date.now() - s.at > 15 * 60e3 || !s.G || ['lobby', 'end'].includes(s.G.ph) || !Array.isArray(s.P) || !s.P.length) return false;
     if (s.lg === 'en' || s.lg === 'pl') LG = s.lg;
-    TV.G = s.G; TV.P = new Map(s.P.map(p => [p.id, Object.assign(p, { here: p.id === 'local' })]));
+    TV.G = s.G; delete TV.G.pz; delete TV.G.pzBy; TV.P = new Map(s.P.map(p => [p.id, Object.assign(p, { here: p.id === 'local' })]));
     TV.cur = s.cur; TV.deck = s.deck || TV.deck || {}; TV.seq = s.seq || buildSeq(SEQ_N); TV.fcount = s.fc | 0; TV.g0 = Date.now() - (+s.ge || 0);
     TV.t0 = Date.now() - (+s.el || 0); TV.end = s.left > 0 ? Date.now() + Math.max(+s.left, 4000) : 0;
     if (TV.G.ph === 'intro') TV.end = Date.now() + 600;
@@ -552,7 +572,7 @@ function tvMini() {
     else G.mg = { n: kind === 'reflex' ? REFLEX_N : THROW_N };
   } else { G.mg = { goal: DASH_GOAL }; TV.cur = {}; }
   tvPhase(kind, SEC[kind]); music(kind === 'dash' || ARC.includes(kind) ? 'dash' : 'mini');
-  if (kind === 'dash' || kind === 'whack' || kind === 'tug') { const n = G.n; setTimeout(() => { if (TV.G.n === n) host('go'); }, DASH_WAIT - 300); } else host('mini');
+  if (kind === 'dash' || kind === 'whack' || kind === 'tug') later(DASH_WAIT - 300, () => host('go')); else host('mini');
   const me = TV.P.get('local'); if (me && kind !== 'dash') me.done = true;
 }
 function tvEndMini() {
@@ -631,31 +651,25 @@ function tvGala() {
     if (!w) continue; got.add(w.id); list.push({ k, id: w.id, v: best });
   }
   if (!list.length) return tvEnd();
-  const lead = ranking()[0]; if (lead && !still) { try { fetch('vid/win_b' + lead.b + '.mp4').catch(() => {}); } catch {} }   // warm the cache for the winner's film
   G.aw = list; TV.say = null; music('gala'); wipe(); tvPhase('gala', 3.5 + 3.4 * list.length); host('gala');
-  /* Fetch the winner's film ahead of time (as a plain download, not as a second film on screen). */
-  const top1 = ranking()[0]; if (top1 && !still) try { fetch('vid/win_b' + top1.b + '.mp4').catch(() => {}); } catch {}
+  /* Fetch the winner's animation ahead of time. */
+  const top1 = ranking()[0]; if (top1 && !still) { TV.winPre = new Image(); TV.winPre.src = winUrl(top1.b); }
   list.forEach((a, i) => later(2200 + 3400 * i, () => { const p = TV.P.get(a.id); sfx('correct'); if (p) bsay(p.b, pick(['c1', 'c2'])); burstAt(document.querySelector(`#tvMain .aw[data-i="${i}"]`), 50, 1.1); }));
 }
 function tvEnd() {
   const G = TV.G; G.win = (ranking()[0] || {}).id || ''; TV.winFilm = false; TV.winSay = '';
-  vidFree($('#bgStage')); vidFree($('#bgHill')); TV.winAt = Date.now() + 600;
   music(null); sfx('fanfare'); wipe(); tvPhase('end', 0); host('end'); rain(220); burst(.3, .45, 120, 1.6); flash('y');
   later(3200, () => { const w = TV.P.get(G.win), el = $('#winSay'); if (w) { TV.winSay = bsay(w.b, 'win'); if (el) { el.textContent = TV.winSay; el.classList.add('pop'); } } });
   winParty();
 }
-/* The winner's film is started by hand; if this screen cannot play it, the winner's cheering cut-out
-   takes its place. Confetti keeps coming for a while either way. */
+/* The winner's celebration is an animated picture, not a film: some TVs show a film inside a small frame
+   as an empty hole. Until it has loaded, the winner's cheering cut-out dances in the frame. */
 function winParty() {
-  const n = TV.G.n;
-  /* Whichever film element is on screen (the view can be redrawn), it counts once it has really moved. */
-  const chk = setInterval(() => {
-    if (TV.G.n !== n) return clearInterval(chk);
-    const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow'); if (!f || !box || still) return;
-    if (!f.getAttribute('src')) { if (Date.now() < (TV.winAt || 0)) return; f.muted = true; f.src = f.dataset.src; }   // loaded only after the background film has let go
-    if (f.paused) { const q = f.play(); if (q && q.catch) q.catch(() => {}); }
-    if (!TV.winFilm && f.currentTime > .6) { TV.winFilm = true; box.classList.remove('nofilm'); }
-  }, 400);
+  const n = TV.G.n, w = TV.P.get(TV.G.win);
+  if (w && !still) { const url = winUrl(w.b), im = new Image();
+    im.onload = () => { if (TV.G.n !== n) return; TV.winFilm = true;
+      const f = document.querySelector('.winfilm'), box = document.querySelector('.winshow'); if (f) f.src = url; if (box) box.classList.remove('nofilm'); };
+    im.src = url; }
   let k = 0; const iv = setInterval(() => {
     if (TV.G.n !== n || ++k > 16) return clearInterval(iv);
     burst(.15 + Math.random() * .7, .15 + Math.random() * .3, 46, 1.25); }, 2600);
@@ -711,7 +725,8 @@ function tvPeers() {
     if (!p.here) { p.here = true; changed = true; }
     seen.add(id);
     const a = cl.act, n0 = G.n;
-    if (a && typeof a === 'object' && a.n === G.n && tvAct(p, a) === true) changed = true;
+    if (a && typeof a === 'object' && a.k === 'pz') { if (a.id && a.id !== p.pzId) { p.pzId = a.id; tvPause(!!a.v, p.nm); } }
+    else if (!G.pz && a && typeof a === 'object' && a.n === G.n && tvAct(p, a) === true) changed = true;
     if (G.n !== n0) return;          // the act moved the game on; state already pushed
   }
   for (const [id, p] of TV.P) {
@@ -727,6 +742,7 @@ function tvPeers() {
 function lockLive() { const el = document.querySelector('#tvMain .lockn'); if (!el) return; const all = tvPlayers().filter(p => p.here); el.textContent = t('lockedN', all.filter(p => p.done).length, all.length); }
 function tvTick() {
   tvPeers();
+  if (TV.G.pz) return;                 // paused: the clock stands still
   const G = TV.G, now = Date.now(), act = tvPlayers().filter(p => p.here);
   if (act.length && act.every(p => p.done) && !TV.rush && TIMED.includes(G.ph)) { TV.rush = true; TV.end = Math.min(TV.end, now + 900); }
   if (G.ph === 'dash') dashLive(); else if (ARC.includes(G.ph)) arcLive();
@@ -872,7 +888,7 @@ const VIEW = {
   end(G) {
     const r = ranking(), w = TV.P.get(G.win) || r[0];
     if (!w) return `<h2 class="big">${esc(t('gameOver'))}</h2>`;
-    return `<div class="endwrap"><div class="winner"><div class="winshow ${TV.winFilm ? '' : 'nofilm'}"><video class="winfilm" ${TV.winFilm && !still ? `src="vid/win_b${w.b}.mp4" autoplay` : ''} data-src="vid/win_b${w.b}.mp4" poster="img/win_b${w.b}.webp" muted loop playsinline></video><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay ${TV.winSay ? 'pop' : ''}" id="winSay">${esc(TV.winSay || '')}</p></div>
+    return `<div class="endwrap"><div class="winner"><div class="winshow ${TV.winFilm ? '' : 'nofilm'}"><img class="winfilm" src="${TV.winFilm ? winUrl(w.b) : 'img/win_b' + w.b + '.webp'}" alt=""><span class="wincheer">${anim(w.b, 'dance')}</span></div><h2>${esc(t('wins', w.nm))}</h2><p class="winsay ${TV.winSay ? 'pop' : ''}" id="winSay">${esc(TV.winSay || '')}</p></div>
       <div><h2 class="big">${esc(t('standings'))}</h2><ol class="rank">${r.map((p, i) =>
         `<li style="--c:${BUNC[p.b]};animation-delay:${.15 * i}s"><b>${i + 1}</b><span class="mini">${mini(p.b)}</span><span>${esc(p.nm)}</span><b>${p.st}/${TOP} \u00b7 ${num(p.s)} ${esc(t('pts'))}</b></li>`).join('')}</ol>
       <button type="button" class="btn go" data-act="again">${esc(t('again'))}</button></div></div>`;
@@ -901,7 +917,7 @@ function picDraw() {
   if (PIC.src !== src) { PIC.src = src; PIC.img = new Image(); PIC.img.onload = picDraw; PIC.img.src = src; }
   const im = PIC.img; if (!im || !im.complete || !im.naturalWidth) return;
   const W = cv.width, H = cv.height, c = cv.getContext('2d');
-  const p = G.ph === 'read' ? 0 : G.ph === 'ask' ? clamp((Date.now() - TV.t0) / Math.max(1, G.dur * 1000) / .85, 0, 1) : 1;
+  const p = G.ph === 'read' ? 0 : G.ph === 'ask' ? clamp(((G.pz ? TV.pzAt : Date.now()) - TV.t0) / Math.max(1, G.dur * 1000) / .85, 0, 1) : 1;
   const zoom = 3 - 2 * p, sw0 = im.naturalWidth, sh0 = im.naturalHeight;
   let sw = sw0, sh = sw0 * H / W; if (sh > sh0) { sh = sh0; sw = sh0 * W / H; }      // cover the 4:3 frame
   sw /= zoom; sh /= zoom; const sx = (sw0 - sw) / 2, sy = (sh0 - sh) / 2;
@@ -1006,6 +1022,7 @@ function tvRender() {
   if (timed && TV.barN !== G.n) { TV.barN = G.n; const bar = $('#tvBar'), fresh = bar.cloneNode(false); fresh.style.setProperty('--dur', G.dur + 's'); bar.replaceWith(fresh); $('#tvSecs').textContent = G.dur; }
   hostPose(['title', 'read', 'climb', 'intro', 'cat'].includes(G.ph) ? 'talk' : G.ph === 'reveal' ? (tvPlayers().some(p => p.d) ? 'cheer' : 'shrug')
     : ['end', 'gala'].includes(G.ph) ? 'point' : TIMED.includes(G.ph) ? 'wait' : 'idle');
+  pzShow();
   const main = $('#tvMain'); main.innerHTML = VIEW[G.ph](G); picDraw();
   if (TV.shown !== G.n) { TV.shown = G.n; main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); const n = G.n; setTimeout(() => { if (TV.shown === n) main.classList.remove('enter'); }, 5000); }
   tvStrip();
@@ -1038,6 +1055,8 @@ function tvClick(e) {
     if (TV.sound) { TV.sound = false; TV.muted = true; music(TV.music); hush(); } else { TV.muted = false; soundOn(); }
     store.set('hopquiz.mute', TV.muted ? '1' : ''); return tvRender(); }
   soundOn(); stayAwake();
+  if (act === 'pause') return void tvPause(true, '');
+  if (act === 'resume') return void tvPause(false);
   if (act === 'start') return tvStart();
   if (act === 'skip') return endFilm();
   if (act === 'again') return tvLobby();
@@ -1066,6 +1085,7 @@ function tvBoot() {
   deckLoad();
   const back = tvRestore(); applyStatic(); TV.needTap = back; TV.keepCode = back;
   $('#tv').hidden = false; $('#tv').addEventListener('click', e => { if (TV.needTap) soundOn(); tvClick(e); });
+  addEventListener('keydown', e => { if (!e.repeat && ['p', 'P', 'Pause', 'MediaPlayPause'].includes(e.key)) { e.preventDefault(); tvPause(!TV.G.pz, ''); } });
   addEventListener('keydown', e => { const me = TV.P.get('local'); if (!me) return;
     if (TV.G.ph === 'dash' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); if (!e.repeat) localHop(); return; }
     if (TV.G.ph !== 'ask') return;
@@ -1122,6 +1142,7 @@ function phSync() {
   const G = PH.G = net ? net.state() : null;
   if (G && (G.lg === 'en' || G.lg === 'pl') && G.lg !== LG) { LG = G.lg; applyStatic(); PH.view = ''; PH.head = ''; }
   $('#ph').classList.toggle('xmas', !!G && G.pk === 'x');
+  phPz();
   let view;
   if (onClaude && !room) view = link === 'wait' ? 'wait' : 'nolink';
   else if (!onClaude && !PH.code) view = 'code';
@@ -1137,6 +1158,18 @@ function phSync() {
     if (ARC.includes(view) && !PH.arc) arcStart();
     if (view === 'reveal' && PH.seenRes !== key) { PH.seenRes = key; const me = phMe() || {}; buzz(me.d ? [40, 60, 90] : 160); }
   } else phLive();
+}
+/* Pause on the phone: an overlay covers the controls, and the phone's own clocks wait too. */
+function phPz() {
+  const G = PH.G, on = !!(G && G.pz && PH.joined), now = Date.now();
+  if (on !== !!PH.pz) {
+    PH.pz = on; $('#ph').classList.toggle('pz', on); $('#phPz').hidden = !on;
+    if (on) { PH.pzAt = now; $('#phPzBy').textContent = G.pzBy ? t('pausedBy', G.pzBy) : ''; }
+    else if (PH.pzAt) { const d = now - PH.pzAt; if (PH.goAt) PH.goAt += d; if (PH.guard) PH.guard += d; PH.pzAt = 0; }
+  }
+  const b = $('#phPzBtn'); if (b) b.hidden = !(PH.joined && G && phMe() && !['lobby', 'end'].includes(G.ph) && !G.pz);
+  /* Once the TV has taken the request (or ignored it for three seconds), the last real action goes back on the wire. */
+  const a = PH.act; if (a && a.k === 'pz' && (!G || !!G.pz === !!a.v || now - a.t > 3000)) { const prev = PH.actPrev || null; PH.actPrev = null; phSend(prev); }
 }
 function phLive() {
   const me = phMe(), G = PH.G;
@@ -1324,9 +1357,11 @@ function phRender(fresh) {
   if (PH.view === 'join') $('#nm').addEventListener('input', phLive);
   if (PH.view === 'guess' && $('#gz')) $('#gz').addEventListener('input', e => { PH.gv = +e.target.value; $('#gVal').textContent = fmtG(PH.gv, PH.G.mg.u); });
   if (PH.view === 'ask' && PH.sab && PH.sab.s && PH.sel == null) PH.shf = setInterval(() => {
+    if (PH.pz) return;
     const ord = shuffle([0, 1, 2, 3]), st = document.querySelector('#ansWrap .stack'); if (!st) return;
     st.querySelectorAll('.opt').forEach((b, i) => { b.style.order = ord[i]; }); kick(st); guard(350); }, 1700);
   if (PH.view === 'ask' && PH.sab && PH.sab.n && PH.sel == null) PH.nib = setInterval(() => {
+    if (PH.pz) return;
     const o = (PH.G && PH.G.q && PH.G.q.o) || [];
     PH.sab.n.forEach((m, i) => { const hid = m.map((v, j) => v ? -1 : j).filter(j => j >= 0); if (hid.length) m[pick(hid)] = true;
       const el = $('#pt' + i); if (el) el.textContent = masked(String(o[i]), m); });
@@ -1416,6 +1451,8 @@ function arcSend(A, c, fin) {
 function arcFrame() {
   const A = PH.arc; if (!A || PH.view !== A.kind || !PH.G || PH.G.n !== A.n) return;
   const now = performance.now(), h = $('#arcH'), nEl = $('#arcN'), set = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+  if (PH.pz) { if (!A.pzAt) A.pzAt = now; ARCP.raf = requestAnimationFrame(arcFrame); return; }
+  if (A.pzAt) { const d = now - A.pzAt; A.pzAt = 0; for (const k of ['go', 'at', 't1', 'hold', 'last']) if (A[k]) A[k] += d; }
   if (A.kind === 'whack' || A.kind === 'tug') {
     const w = A.go - now, over = now > A.go + (A.kind === 'whack' ? WH.dur + WH.show : TUG_DUR);
     set(h, over ? t('arcOver') : w > 0 ? String(Math.ceil(w / 1000)) : t(A.kind === 'whack' ? 'whTap' : 'tapTap'));
@@ -1459,7 +1496,7 @@ function arcFrame() {
   ARCP.raf = requestAnimationFrame(arcFrame);
 }
 function phArc(e) {
-  const b = e.target.closest('[data-arc]'), A = PH.arc; if (!b || !A || PH.view !== A.kind) return;
+  const b = e.target.closest('[data-arc]'), A = PH.arc; if (!b || !A || PH.view !== A.kind || PH.pz) return;
   e.preventDefault(); const now = performance.now(), act = b.dataset.arc;
   if (act === 'wh' && A.kind === 'whack') {
     const el = now - A.go, hole = +b.dataset.i; if (el < 0) return;
@@ -1481,7 +1518,7 @@ function phArc(e) {
   }
 }
 function phHop(e) {
-  const b = e.target.closest('[data-hop]'); if (!b || PH.view !== 'dash') return;
+  const b = e.target.closest('[data-hop]'); if (!b || PH.view !== 'dash' || PH.pz) return;
   e.preventDefault();
   const goal = (PH.G && PH.G.mg && PH.G.mg.goal) || DASH_GOAL;
   if (Date.now() < PH.goAt || PH.tap >= goal) return;
@@ -1494,6 +1531,9 @@ function phClick(e) {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, i = +b.dataset.i, G = PH.G, n = G ? G.n : 0;
   stayAwake();
+  if (act === 'pause' || act === 'resume') { if (PH.act && PH.act.k !== 'pz') PH.actPrev = PH.act; buzz(20);
+    return phSend({ k: 'pz', v: act === 'pause' ? 1 : 0, id: Math.random().toString(36).slice(2, 9), t: Date.now() }); }
+  if (PH.pz) return;
   if (act === 'tv') return setMode('tv');
   if (act === 'code') { const c = ($('#codeIn').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 4) return;
     PH.code = c; try { location.hash = 'join-' + c; } catch {} phNet(); PH.view = ''; return phSync(); }
