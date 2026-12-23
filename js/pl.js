@@ -1,7 +1,7 @@
 // Carrot Clash: polska wersja tre\u015bci. Uk\u0142ad taki sam jak w plikach angielskich.
 // Pytania: [pytanie, poprawna odpowied\u017a, b\u0142\u0119dna, b\u0142\u0119dna, b\u0142\u0119dna].
 window.HOP_PL = {
-  bun: ['Profesor Oset', 'Disco Koniczynka', 'Kapitan Rzodkiew', 'Nova', 'Szef Fasolka', 'Sir Kicaj', 'Zadyma', 'Inspektor Norka', 'Kr\u00f3lowa Marcepanka', 'Doktor Petunia', 'Piratka Je\u017cyna', 'Trenerka Papryczka'],
+  bun: ['Profesor Oset', 'Disco Koniczynka', 'Kapitan Rzodkiew', 'Nova', 'Szef Fasolka', 'Sir Kicaj', 'Zadyma', 'Inspektor Norka', 'Kr\u00f3lowa Marcepanka', 'Doktor Petunia', 'Piratka Je\u017cyna', 'Trenerka Papryczka', 'Pan Do\u0142ek', 'Franek Par\u00f3wka', 'Panna Pyra'],
   cats: [
     { id: 'hole',   n: 'W kr\u00f3liczej norze',   d: 'Kr\u00f3liki i zaj\u0105ce' },
     { id: 'patch',  n: 'Marchewkowa grz\u0105dka', d: 'Jedzenie i ro\u015bliny' },

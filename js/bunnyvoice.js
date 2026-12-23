@@ -97,6 +97,30 @@ window.HOP_BV = {
    "s1": "Ten push-ups for me…",
    "s2": "Time out!",
    "win": "Champion of the world!"
+  },
+  {
+   "hi": "Fore! Coming through!",
+   "c1": "Hole in one!",
+   "c2": "Right down the fairway!",
+   "s1": "Into the bunker…",
+   "s2": "That one’s in the water.",
+   "win": "Green jacket, please!"
+  },
+  {
+   "hi": "Who ordered a hot dog?",
+   "c1": "With extra mustard!",
+   "c2": "I’m on a roll!",
+   "s1": "I’m toast…",
+   "s2": "Hold the ketchup…",
+   "win": "Top dog! That’s me!"
+  },
+  {
+   "hi": "Hi! I’m a potato.",
+   "c1": "Smashing!",
+   "c2": "Hot potato!",
+   "s1": "I’m mashed…",
+   "s2": "Oh, chips.",
+   "win": "Champion potato!"
   }
  ],
  "pl": [
@@ -195,6 +219,30 @@ window.HOP_BV = {
    "s1": "Dziesięć pompek dla mnie…",
    "s2": "Proszę o czas!",
    "win": "Mistrzyni świata!"
+  },
+  {
+   "hi": "Uwaga, piłka leci!",
+   "c1": "Za pierwszym uderzeniem!",
+   "c2": "Prosto w dołek!",
+   "s1": "Prosto w piasek…",
+   "s2": "Piłka wpadła do wody.",
+   "win": "Proszę o zieloną marynarkę!"
+  },
+  {
+   "hi": "Kto zamawiał hot doga?",
+   "c1": "Z podwójną musztardą!",
+   "c2": "Ale jestem gorący!",
+   "s1": "Ale wtopa…",
+   "s2": "Wystygłem…",
+   "win": "Najlepsza parówka w mieście!"
+  },
+  {
+   "hi": "Cześć! Jestem ziemniakiem.",
+   "c1": "Pyra górą!",
+   "c2": "Gorący kartofel!",
+   "s1": "Zostało ze mnie purée…",
+   "s2": "O, frytki.",
+   "win": "Ziemniak mistrzem!"
   }
  ]
 };
