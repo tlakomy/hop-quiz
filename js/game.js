@@ -25,10 +25,10 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.7';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.7.1';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, whack: 20, reflex: 26, tug: 19, stop: 15, throw: 26, reveal: 8.5, climb: 17 };
-const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
+const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, BADGE_MAX = 6, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
 const TIMED = ['vote', 'power', 'ask', 'sort', 'match', 'tf', 'guess', 'dash', 'top'].concat(ARC);
 /* Looping music beds and their volumes. */
 const MUS = { lobby: .35, lobby2: .35, xmas: .35, think: .4, mini: .38, dash: .45, fin: .6, gala: .4 };
@@ -1015,6 +1015,7 @@ function tvRender() {
   const G = TV.G, tv = $('#tv');
   bgSync();
   tv.dataset.ph = G.ph; tv.dataset.kind = G.kind || ''; tv.classList.toggle('fin', !!G.fin); tv.classList.toggle('xmas', G.pk === 'x');
+  document.body.classList.toggle('crowd', TV.P.size >= BADGE_MAX); // a full row of bunnies needs the badge's corner
   $('#tvRound').textContent = G.ph === 'lobby' || G.ph === 'intro' ? '' : G.ph === 'end' ? t('finalResult') : G.ph === 'gala' ? t('galaTitle') : G.ph === 'climb' ? t('finale')
     : G.fin ? t('hillQ', TV.fcount) + (G.gold ? ' \u00b7 ' + t('goldTag') : '') : t('roundOf', G.r, G.left);
   const timed = TIMED.includes(G.ph), tm = $('#tvTimer');
