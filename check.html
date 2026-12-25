@@ -40,18 +40,28 @@ async function gather() {
   await pc.setLocalDescription(await pc.createOffer()); await Promise.race([done, wait(9000)]); try { pc.close(); } catch {}
   return seen;
 }
+let tvIp = '', myIp = '', carry = '';
+const kinds = (sdp, mine) => { const o = {}; String(sdp || '').split(/\r?\n/).forEach(l => { const m = /^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\w+)/i.exec(l); if (!m) return;
+  const name = /\.local$/i.test(m[2]), v6 = m[2].includes(':'); if (m[3] === 'host' && !name && !v6) { if (mine) myIp = m[2]; else tvIp = m[2]; }
+  const k = m[3] + (m[3] === 'host' ? (name ? '-hidden' : v6 ? '-ip6' : '-ip4') : '') + '/' + m[1].toLowerCase(); o[k] = (o[k] || 0) + 1; });
+  return Object.keys(o).map(k => k + ' x' + o[k]).join(', ') || 'none'; };
+async function diag(pc) { if (!pc) return; try {
+  note('phone offers ' + kinds(pc.localDescription && pc.localDescription.sdp, true)); note('tv offers ' + kinds(pc.remoteDescription && pc.remoteDescription.sdp, false));
+  const st = await pc.getStats(), ps = {}; st.forEach(x => { if (x.type !== 'candidate-pair') return; const a = st.get(x.localCandidateId), b = st.get(x.remoteCandidateId);
+    const k = (a ? a.candidateType : '?') + '>' + (b ? b.candidateType : '?') + ' ' + x.state + ' sent ' + (x.requestsSent || 0) + ' answered ' + (x.responsesReceived || 0) + ' heard ' + (x.requestsReceived || 0); ps[k] = (ps[k] || 0) + 1; });
+  note('tries ' + (Object.keys(ps).map(k => k + (ps[k] > 1 ? ' x' + ps[k] : '')).join('; ') || 'none')); } catch (e) { note('diag ' + e); } }
 const broker = () => new Promise(r => { let p; try { p = new Peer({ debug: 0 }); } catch (e) { note('peer ctor ' + e); return r(null); }
   const to = setTimeout(() => { note('service: no answer'); r(null); }, 10000);
   p.on('open', () => { clearTimeout(to); r(p); }); p.on('error', e => { note('service error ' + (e && e.type)); if (e && e.type !== 'peer-unavailable') { clearTimeout(to); r(null); } }); });
 const join = (p, code) => new Promise(r => { let c, done = false; const end = v => { if (!done) { done = true; clearTimeout(to); r(v); } };
-  const to = setTimeout(() => end('timeout'), 18000);
+  const to = setTimeout(async () => { await diag(c && c.peerConnection); end('timeout'); }, 18000);
   p.on('error', e => { if (e && e.type === 'peer-unavailable') end('nocode'); });
   try { c = p.connect('hopquiz-v2-' + code, { reliable: true }); } catch (e) { note('connect ' + e); return end('timeout'); }
   let last = ''; const iv = setInterval(() => { const pc = c.peerConnection; if (pc) { const s = pc.iceConnectionState + '/' + pc.signalingState; if (s !== last) { last = s; note('link ' + s); } } if (done) clearInterval(iv); }, 200);
-  c.on('open', async () => { note('link open'); let via = ''; try { const st = await c.peerConnection.getStats(); st.forEach(x => { if (x.type === 'candidate-pair' && (x.selected || (x.nominated && x.state === 'succeeded'))) { const a = st.get(x.localCandidateId), b = st.get(x.remoteCandidateId); if (a && b) via = a.candidateType + '-' + b.candidateType; } }); } catch {} note('path ' + (via || 'unknown')); end('ok'); });
+  c.on('open', async () => { note('link open'); let via = ''; try { const st = await c.peerConnection.getStats(); st.forEach(x => { if (x.type === 'candidate-pair' && (x.selected || (x.nominated && x.state === 'succeeded'))) { const a = st.get(x.localCandidateId), b = st.get(x.remoteCandidateId); if (a && b) via = a.candidateType + '-' + b.candidateType; } }); } catch {} note('path ' + (via || 'unknown')); await diag(c.peerConnection); end('ok'); });
   c.on('error', e => note('link error ' + (e && e.type))); });
 async function run(code) {
-  t0 = Date.now(); log = []; $('l').textContent = ''; $('v').hidden = true; $('act').textContent = ''; $('r').hidden = true;
+  t0 = Date.now(); log = []; if (carry) { log.push(carry); carry = ''; } $('l').textContent = ''; $('v').hidden = true; $('act').textContent = ''; $('r').hidden = true;
   const ua = navigator.userAgent, inapp = /FBAN|FBAV|Instagram|Messenger|Line\/|WhatsApp|; wv\)/i.test(ua), net = navigator.connection && (navigator.connection.type || navigator.connection.effectiveType) || '?';
   note('browser ' + ua); note('network ' + net + ', online ' + navigator.onLine + (inapp ? ', IN-APP BROWSER' : '')); note('code ' + code);
   /* Chrome asks before a site may reach devices on the local network. A phone that said no cannot link to a TV on the same Wi-Fi. */
@@ -60,6 +70,10 @@ async function run(code) {
   let v;
   const finish = () => { note('verdict ' + v[0]); $('v').textContent = v[1]; $('v').hidden = false;
     if (v[0] === 'ok') { const a = document.createElement('a'); a.className = 'b'; a.href = './#join-' + code; a.textContent = T('Join the game', 'Do\u0142\u0105cz do gry'); $('act').append(a); }
+    if (v[0] !== 'ok' && v[0] !== 'nocode' && lp === 'prompt') { const b = document.createElement('button'); b.type = 'button'; b.textContent = T('Ask Chrome for permission', 'Popro\u015b Chrome o zgod\u0119');
+      b.onclick = async () => { b.disabled = true; let res = 'done'; try { await Promise.race([fetch('http://' + (tvIp || myIp || '192.168.0.1') + '/', { mode: 'no-cors', targetAddressSpace: 'local' }), wait(20000)]); } catch (e) { res = e && e.name || 'error'; }
+        carry = 'asked for permission: ' + res + ', now ' + await perm(); run(code); };
+      $('act').append(b); }
     $('r').textContent = 'Carrot Clash check\n' + log.join('\n'); $('r').hidden = false; };
   if (!window.RTCPeerConnection || !window.Peer) { row(false, T('This browser can link to the TV', 'Ta przegl\u0105darka umie po\u0142\u0105czy\u0107 si\u0119 z TV')); v = ['browser', T('This browser cannot connect. Open carrotclash.com in Safari or Chrome.', 'Ta przegl\u0105darka si\u0119 nie po\u0142\u0105czy. Otw\u00f3rz carrotclash.com w Safari lub Chrome.')]; return finish(); }
   const r1 = row(null, T('Reaches the room service', '\u0141\u0105czy si\u0119 z us\u0142ug\u0105 pokoi')), p = await broker(); r1.set(!!p); note('service ' + (p ? 'ok' : 'FAILED'));
@@ -74,7 +88,7 @@ async function run(code) {
     : !p ? ['service', T('This network blocks the room service, or it is down. Turn off any VPN or ad blocker, or switch between Wi-Fi and mobile data.', 'Ta sie\u0107 blokuje us\u0142ug\u0119 pokoi albo us\u0142uga nie dzia\u0142a. Wy\u0142\u0105cz VPN lub blokad\u0119 reklam albo zmie\u0144 Wi-Fi na dane kom\u00f3rkowe (lub odwrotnie).')]
     : j === 'nocode' ? ['nocode', T('No TV is open under this code. Check the letters, or reload the TV page.', '\u017baden telewizor nie dzia\u0142a pod tym kodem. Sprawd\u017a litery albo od\u015bwie\u017c stron\u0119 na TV.')]
     : lp === 'denied' ? ['perm', T('Chrome is blocking this site from reaching devices on your Wi-Fi. Tap the icon left of the address bar, then Permissions, then set Local network to Allow. Reload and try again.', 'Chrome blokuje tej stronie dost\u0119p do urz\u0105dze\u0144 w Wi-Fi. Dotknij ikony po lewej stronie adresu, potem Uprawnienia i ustaw Sie\u0107 lokaln\u0105 na Zezw\u00f3l. Od\u015bwie\u017c stron\u0119 i spr\u00f3buj ponownie.')]
-    : lp === 'prompt' ? ['permask', T('The link did not open. If Chrome asked about devices on your local network, tap Allow and run this check again. If it did not ask, use the same Wi-Fi as the TV or switch networks.', 'Po\u0142\u0105czenie si\u0119 nie otworzy\u0142o. Je\u015bli Chrome zapyta\u0142 o urz\u0105dzenia w sieci lokalnej, wybierz Zezw\u00f3l i uruchom test ponownie. Je\u015bli nie zapyta\u0142, u\u017cyj tego samego Wi-Fi co telewizor albo zmie\u0144 sie\u0107.')]
+    : lp === 'prompt' ? ['permask', T('The link did not open. If Chrome asked about devices on your local network, tap Allow and run this check again. If it did not ask, tap the button below.', 'Po\u0142\u0105czenie si\u0119 nie otworzy\u0142o. Je\u015bli Chrome zapyta\u0142 o urz\u0105dzenia w sieci lokalnej, wybierz Zezw\u00f3l i uruchom test ponownie. Je\u015bli nie zapyta\u0142, naci\u015bnij przycisk poni\u017cej.')]
     : !g.srflx && !g.relay ? ['blocked', T('This network blocks links to other devices. Use the same Wi-Fi as the TV, or switch to mobile data.', 'Ta sie\u0107 blokuje po\u0142\u0105czenia z innymi urz\u0105dzeniami. U\u017cyj tego samego Wi-Fi co telewizor albo danych kom\u00f3rkowych.')]
     : ['nolink', T('The room exists, but the link to the TV will not open. Use the same Wi-Fi as the TV, or switch networks.', 'Pok\u00f3j istnieje, ale po\u0142\u0105czenie z TV si\u0119 nie otwiera. U\u017cyj tego samego Wi-Fi co telewizor albo zmie\u0144 sie\u0107.')];
   finish();
