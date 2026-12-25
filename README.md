@@ -67,6 +67,7 @@ During a game every phone has a pause button next to the logo, and the TV has on
 The version number sits in the bottom-left corner of every screen. Scripts are loaded with `?v=<version>`, so after a release bump `VERSION` in `js/game.js` and the `?v=` in `index.html` together; a screen that still shows the old number is showing a cached copy.
 
 - `check.html` (added after 1.7.1) - connection check for a phone that will not join: tests the room service, the network routes and the link to a room code, and prints a report without any addresses
+- 1.7.2 - a phone that has been knocking on a room for 5 seconds now shows what usually helps (allow local-network access, same Wi-Fi, no VPN) and a button to the connection check
 - 1.7.1 - the "Made with Runway" badge is hidden on the TV when 6 or more players are in the room, because it covered the last player's score
 - 1.7 - three new bunnies: a golfer (Par-Tee Pete / Pan Dołek), a hot dog (Frankie Mustard / Franek Parówka) and a potato (Miss Spud / Panna Pyra), each with five animations, a winner's celebration and voice lines in both languages; 15 bunnies in all
 - 1.6.1 - true-or-false statements that repeated a quiz or closest-guess fact replaced with new ones

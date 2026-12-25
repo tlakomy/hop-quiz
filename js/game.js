@@ -25,7 +25,7 @@ const TITLE_VO = { pic: 'pict', sort: 'sortt', match: 'matcht', tf: 'tft', guess
 const LEN = { s: 8, m: 16, l: 24 };
 /* A game is as long as the clock says, not a fixed number of rounds: quick groups get more rounds.
    The finale, the awards and the winner's screen take about FIN_RESERVE minutes of the total. */
-const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.7.1';
+const MINS = { s: 15, m: 30, l: 45 }, FIN_RESERVE = 6.5, SEQ_N = 180, VERSION = '1.7.2';
 /* Seconds for each decision. */
 const SEC = { vote: 20, cat: 3.2, power: 25, ask: 22, pic: 24, fin: 16, title: 7, sort: 45, match: 50, tf: 45, guess: 30, dash: 18, top: 40, whack: 20, reflex: 26, tug: 19, stop: 15, throw: 26, reveal: 8.5, climb: 17 };
 const TOP = 50, HEAD = 20, GOLD_EVERY = 5, TAIL_GAP = 6, MAXP = 8, BADGE_MAX = 6, FINAL_MAX = 22, LET = 'ABCD', DASH_GOAL = 60, DASH_WAIT = 3000;
@@ -1139,6 +1139,11 @@ function maskOf(text) { const m = [...text].map(ch => !/[\p{L}\p{N}]/u.test(ch))
 function masked(text, m) { return [...text].map((ch, i) => m[i] ? ch : '\u00b7').join(''); }
 function inKey() { return onClaude ? 'room' : PH.code; }
 
+const KNOCK_HELP = 5000;
+/* Chrome asks before a site may reach devices on the local network; a phone that said no cannot link to a TV on the same Wi-Fi. */
+function lnaLook() {
+  try { navigator.permissions.query({ name: 'local-network' }).then(s => { PH.lna = s.state; if (PH.view === 'findhelp') { PH.view = ''; } }, () => { PH.lna = ''; }); } catch { PH.lna = ''; }
+}
 function phSync() {
   const G = PH.G = net ? net.state() : null;
   if (G && (G.lg === 'en' || G.lg === 'pl') && G.lg !== LG) { LG = G.lg; applyStatic(); PH.view = ''; PH.head = ''; }
@@ -1147,10 +1152,13 @@ function phSync() {
   let view;
   if (onClaude && !room) view = link === 'wait' ? 'wait' : 'nolink';
   else if (!onClaude && !PH.code) view = 'code';
-  else if (!G) { const st = net ? net.status() : 'wait'; view = onClaude ? 'notv' : st === 'nocode' ? 'nocode' : st === 'off' ? 'offline' : 'finding'; }
+  else if (!G) { const st = net ? net.status() : 'wait'; view = onClaude ? 'notv' : st === 'nocode' ? 'nocode' : st === 'off' ? 'offline' : 'finding';
+    /* Knocking for more than 5 s: show what usually helps. The browser's local-network permission is looked up once. */
+    if (view === 'finding') { if (!PH.findAt) { PH.findAt = Date.now(); lnaLook(); } if (Date.now() - PH.findAt > KNOCK_HELP) view = 'findhelp'; } }
   else if (!PH.joined) view = 'join';
   else if (G.ph !== 'lobby' && !phMe()) view = 'hopping';
   else view = G.ph;
+  if (view !== 'finding' && view !== 'findhelp') PH.findAt = 0;
   if (!PV[view]) view = 'wait';
   const key = G ? G.v + ':' + G.n : '';
   if (view !== PH.view || (key !== PH.key && view !== 'join')) {
@@ -1201,8 +1209,11 @@ const PV = {
       <input type="text" class="code" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
       <button type="button" class="btn" data-act="code">${esc(t('connect'))}</button>${tvLink()}</div>`,
   finding: () => `<div class="center"><img class="hero small" src="img/host.webp" alt=""><h2>${esc(t('knocking', PH.code))}</h2><p class="lead">${esc(t('knockSub'))}</p><button type="button" class="linkbtn" data-act="recode">${esc(t('otherCode'))}</button></div>`,
+  findhelp: () => `<div class="center"><h2>${esc(t('knockLong', PH.code))}</h2><p class="lead">${esc(t('knockHelp'))}</p>
+    <ul class="tips">${PH.lna === 'denied' ? `<li class="hot">${esc(t('tipBlocked'))}</li>` : `<li>${esc(t('tipAllow'))}</li>`}<li>${esc(t('tipWifi'))}</li><li>${esc(t('tipVpn'))}</li></ul>
+    <a class="btn" href="check.html#${esc(PH.code)}">${esc(t('runCheck'))}</a><button type="button" class="linkbtn" data-act="recode">${esc(t('otherCode'))}</button></div>`,
   nocode: () => `<div class="center"><h2>${esc(t('noRoom', PH.code))}</h2><p class="lead">${esc(t('noRoomSub'))}</p><button type="button" class="btn" data-act="recode">${esc(t('enterOther'))}</button></div>`,
-  offline: () => `<div class="center"><h2>${esc(t('cantReach'))}</h2><p class="lead">${esc(t('cantReachSub'))}</p><button type="button" class="linkbtn" data-act="recode">${esc(t('otherCode'))}</button></div>`,
+  offline: () => `<div class="center"><h2>${esc(t('cantReach'))}</h2><p class="lead">${esc(t('cantReachSub'))}</p><a class="btn" href="check.html#${esc(PH.code)}">${esc(t('runCheck'))}</a><button type="button" class="linkbtn" data-act="recode">${esc(t('otherCode'))}</button></div>`,
   hopping: () => `<div class="center"><h2>${esc(t('hopping'))}</h2><p class="lead">${esc(t('hoppingSub'))}</p></div>`,
   join() {
     return `<h2>${esc(t('pickYour'))}</h2>
