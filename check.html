@@ -28,7 +28,7 @@ $('s').textContent = T('Type the room code from the TV, then tap Check. It takes
 $('go').textContent = T('Check', 'Sprawd\u017a');
 const start = Date.now(); let log = [], t0 = start;
 const note = s => log.push(((Date.now() - t0) / 1000).toFixed(1) + 's ' + s);
-const row = (ok, txt, sub) => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'); b.textContent = ok === null ? '\u2026' : ok ? '\u2705' : '\u274c'; d.textContent = txt; if (sub) { const s = document.createElement('small'); s.textContent = sub; d.append(s); } li.append(b, d); $('l').append(li); return { set(o, s2) { b.textContent = o ? '\u2705' : '\u274c'; if (s2) { let s = d.querySelector('small') || d.appendChild(document.createElement('small')); s.textContent = s2; } } }; };
+const row = (ok, txt, sub) => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'); b.textContent = ok === null ? '\u2026' : ok ? '\u2705' : '\u274c'; d.textContent = txt; if (sub) { const s = document.createElement('small'); s.textContent = sub; d.append(s); } li.append(b, d); $('l').append(li); return { set(o, s2) { b.textContent = o === 'q' ? '\u2754' : o ? '\u2705' : '\u274c'; if (s2) { let s = d.querySelector('small') || d.appendChild(document.createElement('small')); s.textContent = s2; } } }; };
 const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
 const CFG = (window.peerjs && window.peerjs.util && window.peerjs.util.defaultConfig) || { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] };
 /* Which kinds of network path this phone can offer. Only the kinds are recorded, never the addresses. */
@@ -54,6 +54,9 @@ async function run(code) {
   t0 = Date.now(); log = []; $('l').textContent = ''; $('v').hidden = true; $('act').textContent = ''; $('r').hidden = true;
   const ua = navigator.userAgent, inapp = /FBAN|FBAV|Instagram|Messenger|Line\/|WhatsApp|; wv\)/i.test(ua), net = navigator.connection && (navigator.connection.type || navigator.connection.effectiveType) || '?';
   note('browser ' + ua); note('network ' + net + ', online ' + navigator.onLine + (inapp ? ', IN-APP BROWSER' : '')); note('code ' + code);
+  /* Chrome asks before a site may reach devices on the local network. A phone that said no cannot link to a TV on the same Wi-Fi. */
+  const perm = async () => { try { return (await navigator.permissions.query({ name: 'local-network' })).state; } catch { return 'unknown'; } };
+  let lp = await perm(); note('local-network permission ' + lp);
   let v;
   const finish = () => { note('verdict ' + v[0]); $('v').textContent = v[1]; $('v').hidden = false;
     if (v[0] === 'ok') { const a = document.createElement('a'); a.className = 'b'; a.href = './#join-' + code; a.textContent = T('Join the game', 'Do\u0142\u0105cz do gry'); $('act').append(a); }
@@ -65,9 +68,13 @@ async function run(code) {
   r2.set(!!(g.srflx || g.relay), T('direct: ', 'bezpo\u015brednio: ') + (g.srflx ? T('yes', 'tak') : T('no', 'nie')) + T(', through the relay: ', ', przez serwer po\u015brednicz\u0105cy: ') + (g.relay ? T('yes', 'tak') : T('no', 'nie')));
   let j = 'skipped';
   if (p) { const r3 = row(null, T('Links to room ', '\u0141\u0105czy si\u0119 z pokojem ') + code); j = await join(p, code); r3.set(j === 'ok'); note('room ' + j); try { p.destroy(); } catch {} }
+  const lp2 = await perm(); if (lp2 !== lp) note('local-network permission now ' + lp2); lp = lp2;
+  if (lp !== 'unknown') row(null, T('Chrome lets this site reach devices on your Wi-Fi', 'Chrome pozwala tej stronie \u0142\u0105czy\u0107 si\u0119 z urz\u0105dzeniami w Wi-Fi')).set(lp === 'granted' ? true : lp === 'denied' ? false : 'q', lp === 'granted' ? T('allowed', 'dozwolone') : lp === 'denied' ? T('blocked', 'zablokowane') : T('not decided yet', 'jeszcze nie wybrano'));
   v = j === 'ok' ? ['ok', T('It works. This phone can link to the TV.', 'Dzia\u0142a. Ten telefon \u0142\u0105czy si\u0119 z telewizorem.')]
     : !p ? ['service', T('This network blocks the room service, or it is down. Turn off any VPN or ad blocker, or switch between Wi-Fi and mobile data.', 'Ta sie\u0107 blokuje us\u0142ug\u0119 pokoi albo us\u0142uga nie dzia\u0142a. Wy\u0142\u0105cz VPN lub blokad\u0119 reklam albo zmie\u0144 Wi-Fi na dane kom\u00f3rkowe (lub odwrotnie).')]
     : j === 'nocode' ? ['nocode', T('No TV is open under this code. Check the letters, or reload the TV page.', '\u017baden telewizor nie dzia\u0142a pod tym kodem. Sprawd\u017a litery albo od\u015bwie\u017c stron\u0119 na TV.')]
+    : lp === 'denied' ? ['perm', T('Chrome is blocking this site from reaching devices on your Wi-Fi. Tap the icon left of the address bar, then Permissions, then set Local network to Allow. Reload and try again.', 'Chrome blokuje tej stronie dost\u0119p do urz\u0105dze\u0144 w Wi-Fi. Dotknij ikony po lewej stronie adresu, potem Uprawnienia i ustaw Sie\u0107 lokaln\u0105 na Zezw\u00f3l. Od\u015bwie\u017c stron\u0119 i spr\u00f3buj ponownie.')]
+    : lp === 'prompt' ? ['permask', T('The link did not open. If Chrome asked about devices on your local network, tap Allow and run this check again. If it did not ask, use the same Wi-Fi as the TV or switch networks.', 'Po\u0142\u0105czenie si\u0119 nie otworzy\u0142o. Je\u015bli Chrome zapyta\u0142 o urz\u0105dzenia w sieci lokalnej, wybierz Zezw\u00f3l i uruchom test ponownie. Je\u015bli nie zapyta\u0142, u\u017cyj tego samego Wi-Fi co telewizor albo zmie\u0144 sie\u0107.')]
     : !g.srflx && !g.relay ? ['blocked', T('This network blocks links to other devices. Use the same Wi-Fi as the TV, or switch to mobile data.', 'Ta sie\u0107 blokuje po\u0142\u0105czenia z innymi urz\u0105dzeniami. U\u017cyj tego samego Wi-Fi co telewizor albo danych kom\u00f3rkowych.')]
     : ['nolink', T('The room exists, but the link to the TV will not open. Use the same Wi-Fi as the TV, or switch networks.', 'Pok\u00f3j istnieje, ale po\u0142\u0105czenie z TV si\u0119 nie otwiera. U\u017cyj tego samego Wi-Fi co telewizor albo zmie\u0144 sie\u0107.')];
   finish();
